@@ -142,6 +142,16 @@ function mapStreams(streams, providerId) {
       type: String(stream?.type || '').slice(0, 40),
       language: String(stream?.language || '').slice(0, 40)
     };
+    const subtitles = (Array.isArray(stream?.subtitles) ? stream.subtitles : []).slice(0, 20).flatMap((subtitle) => {
+      if (!subtitle || typeof subtitle !== 'object') return [];
+      const rawSubtitleUrl = String(subtitle.url || '').trim();
+      let subtitleUrl;
+      try { subtitleUrl = new URL(rawSubtitleUrl); } catch { return []; }
+      if (!['http:', 'https:'].includes(subtitleUrl.protocol) || subtitleUrl.username || subtitleUrl.password) return [];
+      const lang = String(subtitle.lang || subtitle.language || '').trim().slice(0, 16);
+      return lang ? [{ url: subtitleUrl.toString(), lang }] : [];
+    });
+    if (subtitles.length) output.subtitles = subtitles;
     if (Object.keys(headers).length) output.headers = headers;
     return [output];
   });
