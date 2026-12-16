@@ -328,23 +328,6 @@ async function streamsFor(detail, epId, audioLang, title, subtitles) {
 }
 
 async function getStreams(tmdbId, mediaType, season, episode, info) {
-  if (!info || typeof info !== 'object') {
-    const key = String(globalThis.TMDB_API_KEY || '');
-    if (!key || !['movie', 'tv'].includes(mediaType)) return [];
-    const url = `https://api.themoviedb.org/3/${mediaType}/${encodeURIComponent(tmdbId)}?api_key=${encodeURIComponent(key)}&language=pt-BR`;
-    const response = await fetchTimeout(url, { headers: { 'User-Agent': UA } });
-    if (!response.ok) return [];
-    let data;
-    try { data = await response.json(); } catch { return []; }
-    const movie = mediaType === 'movie';
-    const date = movie ? data.release_date : data.first_air_date;
-    info = {
-      title: movie ? data.title : data.name,
-      originalTitle: movie ? data.original_title : data.original_name,
-      year: Number(String(date || '').slice(0, 4)) || 0,
-      originalLanguage: String(data.original_language || ''),
-    };
-  }
   const title = info && info.title;
   if (!title || (mediaType !== 'movie' && mediaType !== 'tv')) return [];
   if (mediaType === 'tv' && (!season || !episode)) return [];

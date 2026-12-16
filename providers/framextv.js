@@ -1,140 +1,193 @@
-// frameXTV — provider do Nuvio.
+// providers/framextv.js — provider frameXTV (v0.9.26, 2026-12-12)
 //
-// Site: https://framextv.cc/ (app em inglês). A API do site resolve o
-// vídeo direto pelo TMDB id, sem precisar de busca nem de chave do TMDB:
+// Fonte: API do framextv.cc, resolve direto pelo TMDB id (filmes e
+// séries), sem busca e sem chave:
 //   GET https://api.framextv.tech/api/stream?type=movie|tv&id=<tmdb>
-//       &season=<s>&episode=<e>   (season/episode só para séries)
-//   -> {success, provider, sources: [{url, quality, type, server,
-//      audio, audioTracks, skipProxy, hasMultipleAudio}], subtitles: [...],
-//      alternates: [...], errors: [...]}
-// A URL é um .m3u8 direto e assinado (Expires + Signature), 1080p.
-// O áudio é original em inglês (com faixas extras, ex. hindi). A API
-// devolve legendas em vários idiomas, incluindo PT-BR (por/pt/pt-br),
-// MAS o formato de stream do Nuvio não tem campo de legenda — então no
-// app o áudio toca em inglês sem legenda. O Davi foi avisado disso e
-// pediu para adicionar mesmo assim (2026-11-08).
+//       [&season=<s>&episode=<e>]
+//   -> { success, sources: [{url, quality, server}], subtitles:
+//      [{url, lang, label}], alternates: [...] }
+// HLS direto até 1080p. Áudio ORIGINAL em inglês — exceção histórica
+// do Davi (única fonte EN do repo de plugins; go p/ o addon em
+// 2026-12-12 sabendo que nem todo título traz legenda PT: no probe
+// na Render, Cidade de Deus veio 1080p sem legenda PT). Quando a
+// API traz legenda pt/por/pt-br, ela vai anexada em subtitles;
+// sem ela, a stream emite como Original mesmo assim.
 //
-// Se a chamada padrão não trouxer fontes, o provider tenta os
-// `alternates` da resposta (outros backends) via &provider=<nome>.
-// Também tenta o mirror api.framextv.cc se o .tech falhar.
+// Cobertura no teste PLUGINS-COBERTURA.md: 20/20, 1080p na maioria.
+// Probe na Render aprovado em 2026-12-12 (API 200, mídia 206).
+//
+// A resposta repete a mesma fonte em várias rotas (proxy da API,
+// Relay/Worker, Direct assinado) e traz servidores de outro idioma
+// (ex.: "(Hindi)"). Aqui: fora servidor rotulado de outro idioma;
+// por grupo de servidor, fica a 1ª rota + a Direct (se houver);
+// dedupe final por URL. Sem fontes no backend padrão, tenta os
+// `alternates` (outros backends) via &provider=<nome>, e o espelho
+// api.framextv.cc se o .tech falhar.
+//
+// Qualidade lida da playlist (RESOLUTION); sem leitura, a declarada
+// ("Auto" não vira qualidade inventada — cartão sem qualidade).
+// URL Direct assinada expira em ~3 h (Expires observado) e a rota
+// da API embute a mesma assinatura — TTL curto no cache por
+// provider (ver index.js).
+//
+// Falha transitória (rede/429/5xx nos dois espelhos) LANÇA p/ não
+// cachear como vazio (lição FSHD v0.9.25); API respondendo sem
+// fontes (mesmo após alternates) é vazio legítimo -> [].
+// Sem login, sem captcha, sem credencial.
 
-const API_BASES = [
-  'https://api.framextv.tech',
-  'https://api.framextv.cc',
-];
-const UA =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const API_BASES = ['https://api.framextv.tech', 'https://api.framextv.cc'];
+const REFERER = 'https://framextv.cc/';
+const TIMEOUT_MS = 8000;
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+// Servidor rotulado de outro idioma (áudio dublado que não é o
+// original EN da exceção) fica fora.
+const OTHER_LANG_RE = /\((hindi|tamil|telugu|malayalam|kannada|bengali|marathi|punjabi|urdu|arabic|spanish|latino)\)/i;
+
+async function fetchTimeout(url, extraHeaders) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      headers: { 'User-Agent': UA, Referer: REFERER, ...(extraHeaders || {}) },
+      signal: controller.signal, redirect: 'follow',
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function fetchJson(url) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': UA, Referer: 'https://framextv.cc/' },
-  });
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' em ' + url);
+  const res = await fetchTimeout(url);
+  if (!res.ok) throw new Error('frameXTV API HTTP ' + res.status);
   return res.json();
 }
 
 function normalizeQuality(q) {
   const s = String(q || '').trim();
-  const m = /(\d{3,4})p/.exec(s);
+  const m = /(\d{3,4})p/i.exec(s);
   if (m) return m[1] + 'p';
   if (/4k/i.test(s)) return '2160p';
-  return '720p';
+  return ''; // "Auto" e afins: sem qualidade declarada utilizável
 }
 
-// Qualidade pela maior RESOLUTION da playlist (padrão do repo).
+// Legendas PT da resposta (pt/por/pt-br), no formato do addon.
+function ptSubtitles(data) {
+  const subs = Array.isArray(data && data.subtitles) ? data.subtitles : [];
+  const seen = new Set();
+  const out = [];
+  for (const s of subs) {
+    const lang = String((s && (s.lang || s.language)) || '').toLowerCase();
+    if (!/^(pt|por|pt-br|pt_br)$/.test(lang)) continue;
+    if (!s.url || seen.has(s.url)) continue;
+    seen.add(s.url);
+    out.push({ url: s.url, lang: 'pt' });
+  }
+  return out;
+}
+
+// Fontes úteis da resposta: sem outro idioma, sem repetir a mesma
+// fonte em toda rota (1ª rota do grupo + Direct), dedupe por URL.
+function pickSources(data) {
+  const sources = (data && Array.isArray(data.sources)) ? data.sources : [];
+  const groups = new Map();
+  for (const s of sources) {
+    if (!s || typeof s.url !== 'string' || !s.url) continue;
+    const server = String(s.server || '');
+    if (OTHER_LANG_RE.test(server)) continue;
+    const group = server.replace(/\s*·\s*(Direct|Relay|Worker|VPS)\s*$/i, '').trim() || 'padrao';
+    const isDirect = /·\s*Direct\s*$/i.test(server);
+    if (!groups.has(group)) groups.set(group, []);
+    const list = groups.get(group);
+    if (list.length === 0 || (isDirect && list.length === 1)) list.push(s);
+  }
+  const seen = new Set();
+  const out = [];
+  for (const list of groups.values()) {
+    for (const s of list) {
+      if (seen.has(s.url)) continue;
+      seen.add(s.url);
+      out.push(s);
+    }
+  }
+  return out;
+}
+
+// Qualidade pela maior RESOLUTION da playlist; falha de leitura
+// não derruba a stream (volta null e vale a declarada).
 async function probeQuality(url) {
   try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': UA, Referer: 'https://framextv.cc/' },
-    });
-    if (!res.ok) return null;
+    // Range: RESOLUTION mora no cabecalho do master; ler a
+    // playlist de segmentos inteira custava ~130 KB/fonte
+    // (v0.9.57 banda). fetchguard corta no fim do Range.
+    const res = await fetchTimeout(url, { Range: 'bytes=0-8191' });
+    if (!res.ok && res.status !== 206) return null;
     const text = await res.text();
     let best = 0;
     const re = /RESOLUTION=\d+x(\d+)/g;
     let m;
-    while ((m = re.exec(text)) !== null) {
-      const h = parseInt(m[1], 10);
-      if (!isNaN(h) && h > best) best = h;
-    }
+    while ((m = re.exec(text)) !== null) best = Math.max(best, parseInt(m[1], 10) || 0);
+    if (best >= 2160) return '2160p';
+    if (best >= 1440) return '1440p';
     if (best >= 1080) return '1080p';
     if (best >= 720) return '720p';
     if (best >= 480) return '480p';
     if (best > 0) return '360p';
-  } catch (_) {}
+  } catch (_) { /* qualidade declarada cobre */ }
   return null;
 }
 
-function mapSources(data) {
-  if (!data || !data.success || !Array.isArray(data.sources)) return [];
-  return data.sources
-    .filter((s) => s && typeof s.url === 'string' && s.url)
-    .map((s) => ({
-      name: 'frameXTV',
-      title: 'Inglês',
-      url: s.url,
-      quality: normalizeQuality(s.quality),
-      headers: { Referer: 'https://framextv.cc/' },
-    }));
-}
-
 async function getStreams(tmdbId, mediaType, season, episode) {
-  try {
-    const isTv = mediaType === 'tv';
-    const s = Number(season) || 1;
-    const e = Number(episode) || 1;
+  const id = String(tmdbId || '').trim();
+  if (!/^\d+$/.test(id)) return [];
+  const isTv = mediaType === 'tv';
+  const params = 'type=' + (isTv ? 'tv' : 'movie') + '&id=' + encodeURIComponent(id) +
+    (isTv ? '&season=' + (Number(season) || 1) + '&episode=' + (Number(episode) || 1) : '');
 
-    const params = 'type=' + (isTv ? 'tv' : 'movie') + '&id=' + encodeURIComponent(tmdbId) +
-      (isTv ? '&season=' + s + '&episode=' + e : '');
-
-    let data = null;
-    let lastError = null;
-    for (const base of API_BASES) {
-      try {
-        data = await fetchJson(base + '/api/stream?' + params);
-        if (data && data.success) break;
-      } catch (err) {
-        lastError = err;
-      }
+  // Espelhos em cascata: só lança se os dois falharem (transitório).
+  let data = null;
+  let base = API_BASES[0];
+  let lastError = null;
+  for (const b of API_BASES) {
+    try {
+      data = await fetchJson(b + '/api/stream?' + params);
+      base = b;
+      if (data && data.success) break;
+    } catch (err) {
+      lastError = err;
+      data = null;
     }
-    if (!data) {
-      if (lastError) throw lastError;
-      return [];
-    }
-
-    let streams = mapSources(data);
-
-    // Sem fontes no backend padrão: tenta os alternates da resposta.
-    if (!streams.length && Array.isArray(data.alternates)) {
-      for (const alt of data.alternates.slice(0, 4)) {
-        if (typeof alt !== 'string' || !alt) continue;
-        try {
-          const altData = await fetchJson(
-            API_BASES[0] + '/api/stream?' + params + '&provider=' + encodeURIComponent(alt)
-          );
-          streams = mapSources(altData);
-          if (streams.length) break;
-        } catch (_) { /* tenta o próximo alternate */ }
-      }
-    }
-    if (!streams.length) return [];
-
-    // Confere a qualidade real na playlist (a API diz "1080p / Auto").
-    const seen = new Set();
-    const out = [];
-    for (const st of streams) {
-      if (seen.has(st.url)) continue;
-      seen.add(st.url);
-      const probed = await probeQuality(st.url);
-      out.push({ ...st, quality: probed || st.quality });
-    }
-    return out;
-  } catch (error) {
-    console.error('[frameXTV] Erro:', error && error.message ? error.message : error);
-    return [];
   }
+  if (!data) throw lastError || new Error('frameXTV sem resposta');
+
+  let picked = pickSources(data);
+  let subtitles = ptSubtitles(data);
+
+  // Sem fontes no backend padrão: tenta os alternates da resposta.
+  if (!picked.length && Array.isArray(data.alternates)) {
+    for (const alt of data.alternates.slice(0, 4)) {
+      if (typeof alt !== 'string' || !alt) continue;
+      try {
+        const altData = await fetchJson(
+          base + '/api/stream?' + params + '&provider=' + encodeURIComponent(alt));
+        picked = pickSources(altData);
+        if (picked.length) {
+          if (!subtitles.length) subtitles = ptSubtitles(altData);
+          break;
+        }
+      } catch (_) { /* tenta o próximo alternate */ }
+    }
+  }
+  if (!picked.length) return [];
+
+  const streams = await Promise.all(picked.map(async (s) => ({
+    name: 'frameXTV',
+    title: 'Original',
+    url: s.url,
+    quality: (await probeQuality(s.url)) || normalizeQuality(s.quality),
+    headers: { Referer: REFERER },
+    subtitles,
+  })));
+  return streams;
 }
 
 module.exports = { getStreams };
-
-// Exportado só para testes em Node (não usado pelo Nuvio).
-module.exports._test = { normalizeQuality, probeQuality, mapSources };

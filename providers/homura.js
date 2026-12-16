@@ -1,2 +1,625 @@
-var z=Object.defineProperty;var Je=Object.getOwnPropertyDescriptor;var Ge=Object.getOwnPropertyNames;var Qe=Object.prototype.hasOwnProperty;var Xe=(e,t)=>{for(var n in t)z(e,n,{get:t[n],enumerable:!0})},Ze=(e,t,n,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of Ge(t))!Qe.call(e,s)&&s!==n&&z(e,s,{get:()=>t[s],enumerable:!(r=Je(t,s))||r.enumerable});return e};var et=e=>Ze(z({},"__esModule",{value:!0}),e);var Tn={};Xe(Tn,{getStreams:()=>Sn,onSettings:()=>vn});module.exports=et(Tn);function tt(e){return String(e||"").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#(?:x([0-9a-f]+)|(\d+));/gi,(t,n,r)=>{let s=Number.parseInt(n||r,n?16:10);return Number.isFinite(s)?String.fromCharCode(s):" "}).replace(/&#39;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&nbsp;/gi," ")}function _(e){return String(e||"").replace(/<[^>]*>/g," ").replace(/[\[\(]\s*(?:dublado|legendado|dub(?:bed)?|sub(?:bed)?|pt-?br)[^\]\)]*[\]\)]/gi," ").replace(/\b(?:dublado|legendado|dub(?:bed)?|sub(?:bed)?|todos?\s+os?\s+epis[oó]dios?)\b/gi," ").replace(/\s+/g," ").trim()}function w(e){let t=_(e);try{t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}return t.toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()}function x(e,t,n=16){let r=String(t||"").replace(/\s+/g," ").trim(),s=w(r);return!s||e.length>=n||e.some(i=>w(i)===s)||e.push(r),e}function V(e,t){let n=tt(String(e||"")).replace(/\\\//g,"/").trim();if(!n)return"";if(/^https?:\/\//i.test(n))return n;if(n.startsWith("//"))return`https:${n}`;try{return new URL(n,t).toString()}catch{return n.startsWith("/")?`${String(t||"").replace(/\/$/,"")}${n}`:`${String(t||"").replace(/\/$/,"")}/${n}`}}var nt="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";function I(e,t={}){let n={Accept:"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8","Accept-Language":"pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7","User-Agent":nt};e&&(n.Referer=String(e).endsWith("/")?String(e):`${e}/`);for(let r of Object.keys(t||{}))n[r]=t[r];return n}async function rt(e,t={}){let n={};for(let i of["method","body","redirect","signal"])t[i]!==void 0&&(n[i]=t[i]);n.headers=t.headers||{};let r=await fetch(e,n),s=await r.text();if(!r.ok){let i=new Error(`HTTP ${r.status} em ${e}`);throw i.status=r.status,i.body=s.slice(0,240),i}return{response:r,text:s}}async function st(e,t={}){return(await rt(e,t)).text}async function O(e,t={}){let n=await st(e,t);try{return JSON.parse(n)}catch(r){let s=new Error(`JSON inv\xE1lido em ${e}`);throw s.cause=r,s}}var it=Object.freeze({65942:Object.freeze({2:Object.freeze({aliases:Object.freeze(["Re:ZERO -Starting Life in Another World- Season 2 Part 2","Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season Part 2"]),segments:Object.freeze([[14,25,1]]),globalSegments:Object.freeze([[1,25,26]])})}),30984:Object.freeze({17:Object.freeze({aliases:Object.freeze(["Bleach: Sennen Kessen-hen","Bleach: Thousand-Year Blood War"])})}),94664:Object.freeze({3:Object.freeze({aliases:Object.freeze(["Mushoku Tensei II: Isekai Ittara Honki Dasu Part 2"])})}),95479:Object.freeze({2:Object.freeze({aliases:Object.freeze(["Jujutsu Kaisen 2nd Season","Jujutsu Kaisen Season 2"])})})});function J(e,t){return it[String(e)]?.[Number(t)]||null}function ue(e,t,n){let r=J(t,n);for(let s of r?.aliases||[])x(e,s);return r}function le(e){let t=Number(e?.episode)||1,n=[t],r=J(e?.tmdbId,e?.season);for(let s of r?.segments||[]){let[i,o,a]=s;if(t>=i&&t<=o){let c=Number(a)+t-Number(i);c>0&&!n.includes(c)&&n.push(c)}}return n}function fe(e){let t=[],n=Number(e?.absoluteEpisode);n>0&&t.push(n);let r=Number(e?.episode)||1,s=J(e?.tmdbId,e?.season);for(let i of s?.globalSegments||[]){let[o,a,c]=i;if(r>=o&&r<=a){let u=Number(c)+r-Number(o);u>0&&!t.includes(u)&&t.push(u)}}return t.length||t.push(r),t}function N(e,t={}){try{if(typeof globalThis>"u")return;let n=globalThis.__KAMIRAMA_DOCTOR__;if(typeof n?.record!="function")return;n.record({...t,type:e})}catch{}}function k(){try{return typeof globalThis<"u"&&typeof globalThis.__KAMIRAMA_DOCTOR__?.record=="function"}catch{return!1}}var de="__nuvioMediaCacheV1",ot=256,X=1800*1e3,G=lt(),pe="https://graphql.anilist.co",at=2500,me="https://kitsu.io/api/edge",ct=2e3,ut="6e2d6390c077578d7dc25ba6312f72f1";function lt(){return{entries:Object.create(null),order:[],inflight:Object.create(null)}}function K(){if(typeof globalThis>"u"||!globalThis)return G;let e=globalThis,t=e[de];if(t&&typeof t=="object"&&t.entries&&typeof t.entries=="object"&&Array.isArray(t.order)&&t.inflight&&typeof t.inflight=="object")return t;try{e[de]=G}catch{}return G}function ve(e){let t=K(),n=t.entries[e];if(n){if(n.expires&&n.expires<=Date.now()){delete t.entries[e];return}return n.value}}function ft(e,t,n=X){let r=K();for((e in r.entries)||r.order.push(e),r.entries[e]={value:t,expires:n>0?Date.now()+n:0};r.order.length>ot;){let s=r.order.shift();s!==e&&delete r.entries[s]}}function Z(e,t,n=X,r=!0){let s=ve(e);if(s!==void 0)return Promise.resolve(s);let i=K();if(i.inflight[e])return i.inflight[e];let o=Promise.resolve().then(t).then(a=>(r&&a!==void 0&&a!==null&&ft(e,a,n),a)).finally(()=>{delete i.inflight[e]});return i.inflight[e]=o,o}function be(e){return[...new Set(w(e).split(" ").filter(t=>(t.length>1||/^\d+$/.test(t))&&!dt.has(t)))]}function R(e,t){let n=w(t),r=be(t);if(!n||!r.length)return 0;let s=0;for(let i of e||[]){let o=w(i),a=be(i);if(!o||!a.length)continue;if(/^\d+$/.test(o)){if(o===n)return 1;continue}if(o===n)return 1;let c=a;if(!c.length){(n.includes(o)||o.includes(n))&&(s=Math.max(s,.92));continue}if(!r.some(d=>/[a-z]/.test(d)&&!Mt.test(d)))continue;let u=c.filter(d=>r.includes(d)).length;if(!u||!c.some(d=>/[a-z]/.test(d)&&r.includes(d)))continue;let l=u/r.length,p=u/c.length;if(l===1&&p===1)return 1;let m=2*l*p/(l+p);s=Math.max(s,m)}return s}var dt=new Set(["a","an","and","as","at","complete","completo","completa","da","das","de","do","dos","e","episode","episodes","episodio","episodios","for","in","na","no","o","of","on","or","para","season","temporada","the","to","todos","tv","um","uma","with","y","arc","arco","chapter","cour","parte","part","saga","staffel","saison","stagione"]);function pt(){return typeof TMDB_API_KEY<"u"&&TMDB_API_KEY?String(TMDB_API_KEY):typeof globalThis<"u"&&globalThis.TMDB_API_KEY?String(globalThis.TMDB_API_KEY):ut}function Te(e){return String(e).toLowerCase()==="movie"?"movie":"tv"}function mt(e){let t=w(e);return t&&!/^(season|temporada) \d+$/.test(t)}async function D(e,t){let n=pt();if(!n)return null;let r=`tmdb:${t||"default"}:${e}`,s=!/\/season\//.test(e);return Z(r,async()=>{let i=e.includes("?")?"&":"?",o=`https://api.themoviedb.org/3${e}${i}api_key=${encodeURIComponent(n)}${t?`&language=${encodeURIComponent(t)}`:""}`;try{return await O(o,{headers:I("https://api.themoviedb.org")})}catch{return null}},X,s)}function he(e,t){!t||typeof t!="object"||(x(e,t.title),x(e,t.name),x(e,t.original_title),x(e,t.original_name))}function bt(e,t){if(!e||typeof e!="object")return{titles:[],seasonTitles:[]};let n=Array.isArray(e.titles)?e.titles:Array.isArray(e.results)?e.results:[],r=[],s=[];for(let i of n){if(!i||typeof i!="object")continue;let o=i.title||i.name||"";if(!o)continue;let a=String(i.type||"").match(/(?:season|temporada)\s*(\d{1,2})/i)||String(i.type||"").match(/^S(\d{1,2})$/i);if(!(a&&Number(a[1])!==Number(t||0))){if(a){s.push(o);continue}r.push(o)}}return{titles:r,seasonTitles:s}}function we(e){let t=Number(e?.seasonYear||e?.startDate?.year||0);return Number.isFinite(t)&&t>0?t:0}async function ht(e,t,n){let r=Number(e);if(!Number.isSafeInteger(r)||r<1)return null;let s=Te(t),i=`kitsu:${s}:${r}`,o=await Z(i,()=>{let g=`filter%5BexternalSite%5D=anilist%2Fanime&filter%5BexternalId%5D=${encodeURIComponent(r)}&include=item`;return xe(C=>O(`${me}/mappings?${g}`,{headers:I(me,{Accept:"application/vnd.api+json"}),signal:C}),ct)}),a=o?.data?.find(g=>g?.attributes?.externalSite==="anilist/anime"&&String(g?.attributes?.externalId)===String(r)&&g?.relationships?.item?.data?.type==="anime"),c=String(a?.relationships?.item?.data?.id||"");if(!/^\d+$/.test(c))return null;let f=(o?.included||[]).find(g=>g?.type==="anime"&&String(g.id)===c)?.attributes;if(!f||!/^(?:movie|tv|ona|ova|special)$/i.test(String(f.subtype||"")))return null;let l=String(f.subtype||"").toLowerCase();if(s==="movie"?l!=="movie":l==="movie")return null;let p=f.titles&&typeof f.titles=="object"?f.titles:{},m=[...new Set([f.canonicalTitle,p.en,p.en_jp,p.ja_jp].map(g=>String(g||"").trim()).filter(Boolean))],d=Math.max(0,...m.map(g=>R([...n?.titles||[],...n?.seasonTitles||[]],g)));if(d<.74)return null;let h=Number(String(f.startDate||"").slice(0,4))||0,y=Number(n?.seasonYear||(n?.season===1?n?.year:0))||0;if(y&&h&&Math.abs(y-h)>3)return null;let v=Math.max(0,...m.map(Me));return n?.season>1&&v&&v!==Number(n.season)?null:{id:Number(c),title:String(f.canonicalTitle||p.en_jp||p.en||"").trim(),titles:m,anilistId:r,episodeCount:Number(f.episodeCount)||0,year:h,subtype:String(f.subtype||""),confidence:d}}function gt(e){let t=[],n=e?.title||{};for(let r of[n.romaji,n.english,n.native,n.userPreferred,...e?.synonyms||[]])x(t,r,20);return t}async function xe(e,t){if(typeof setTimeout!="function")try{return await e(void 0)}catch{return null}let n=typeof AbortController=="function"?new AbortController:null,r=null,s=new Promise(i=>{r=setTimeout(()=>{try{n?.abort?.()}catch{}i(null)},t)});try{return await Promise.race([Promise.resolve().then(()=>e(n?.signal)).catch(()=>null),s])}finally{r!==null&&typeof clearTimeout=="function"&&clearTimeout(r)}}async function yt(e){let t=String(e||"").trim();if(t.length<2)return[];let n=["query KamiramaAliases($search: String) {","  Page(page: 1, perPage: 8) {","    media(search: $search, type: ANIME, sort: SEARCH_MATCH) {","      id idMal format episodes seasonYear startDate { year }","      title { romaji english native userPreferred }","      synonyms","    }","  }","}"].join(`
-`),r=await xe(s=>O(pe,{method:"POST",body:JSON.stringify({query:n,variables:{search:t}}),headers:I(pe,{Accept:"application/json","Content-Type":"application/json"}),signal:s}),at);return Array.isArray(r?.data?.Page?.media)?r.data.Page.media:[]}function St(e,t){let n=[...t?.titles||[],...t?.seasonTitles||[]],r=t?.season>1?t?.seasonTitles||[]:[],s=Number(t?.seasonYear||t?.year||0),i=null;for(let o of e||[]){if(!o)continue;let a=String(o.format||"").toUpperCase();if(t?.isMovie?a!=="MOVIE":/^(?:MOVIE|OVA|SPECIAL)$/.test(a))continue;let c=gt(o),u=Math.max(0,...c.map(g=>R(n,g)));if(u<.74)continue;let f=we(o),l=s&&f?Math.max(-.1,.05-Math.abs(s-f)*.03):0,p=Math.max(0,...c.map(g=>R(r,g))),m=t?.season>1&&r.length,d=m?0:l,h=m?p>=.74?p*.8:0:p>=.92?.2:0,y=m&&p<.74?-1:0,v=u+d+h+y;(!i||v>i.score)&&(i={media:o,titles:c,score:v})}return i}async function vt(e,t){let n=await yt(t),r=St(n,e);if(!r)return{titles:[],searchTitles:[],anilist:null};let s=r.titles.filter(o=>{let a=String(o||"").replace(/\s/g,""),c=(String(o||"").match(/[a-z0-9]/gi)||[]).length;return w(o).length>=2&&c*2>=a.length}),i=Number(e?.season)>1&&Math.max(0,...r.titles.map(o=>R(e?.seasonTitles||[],o)))>=.74;return{titles:r.titles,searchTitles:s,seasonSpecific:i,anilist:{id:Number(r.media.id)||0,malId:Number(r.media.idMal)||0,episodeCount:Number(r.media.episodes)||0,year:we(r.media),format:String(r.media.format||"")}}}function Tt(e,t){if(!Array.isArray(e)||!e.length||!t)return t;let n=e.filter(o=>o&&o.episode_type!=="special"),s=n.find(o=>Number(o.episode_number)===t)||n[t-1],i=Number(s?.episode_number);return Number.isFinite(i)&&i>0?i:t}function wt(e,t){if(e?.isMovie)return!0;if(e?.isSpecial)return!1;let n=Number(t);if(!Number.isSafeInteger(n)||n<1)return!1;let r=(Array.isArray(e?.seasonEpisodes)?e.seasonEpisodes:[]).filter(i=>i&&i.episode_type!=="special");if(r.some(i=>Number(i.episode_number)===n))return!0;if(r.length)return n<=r.length;let s=Number(e?.seasonEpisodeCount)||0;return s>0?n<=s:!0}function xt(e,t){let{seasonEpisodes:n,...r}=e,s=wt(e,t);if(k()&&N("tmdb-context",{title:String(e?.title||"").slice(0,120),aliases:(e?.titles||[]).slice(0,12).map(a=>String(a).slice(0,120)),mediaType:e?.mediaType||"",year:e?.year||"",seasonYear:e?.seasonYear||"",seasonCount:(e?.allSeasons||[]).length,seasonEpisodeCount:Number(e?.seasonEpisodeCount)||0,anilistId:Number(e?.anilist?.id)||0,kitsuId:Number(e?.kitsuId)||0}),!s){let a={...r,title:"",titles:[],baseTitles:[],seasonTitles:[],searchQueries:[],episode:t,absoluteEpisode:0,episodeCandidates:[],globalEpisodeCandidates:[],requestValid:!1,invalidReason:e.isSpecial?"special-season-not-supported":"episode-out-of-range"};return k()&&N("episode-coordinates",{season:e?.season??null,episode:Number(t)||0,valid:!1,reason:a.invalidReason,seasonEpisodeCount:Number(e?.seasonEpisodeCount)||0}),a}let i=Tt(n,t),o={...r,episode:t,absoluteEpisode:i,episodeCandidates:le({...r,episode:t}),globalEpisodeCandidates:fe({...r,episode:t,absoluteEpisode:i}),requestValid:!0};return k()&&N("episode-coordinates",{season:e?.season??null,episode:Number(t)||0,absoluteEpisode:o.absoluteEpisode,episodeCandidates:o.episodeCandidates.slice(0,16),globalEpisodeCandidates:o.globalEpisodeCandidates.slice(0,16),valid:!0,seasonEpisodeCount:Number(e?.seasonEpisodeCount)||0}),o}async function At(e,t,n,r){let[s,i,o,a,c]=await Promise.all([D(`/${t}/${encodeURIComponent(e)}`,"pt-BR"),D(`/${t}/${encodeURIComponent(e)}`,"en-US"),D(`/${t}/${encodeURIComponent(e)}/alternative_titles`),n!==null&&n>0?D(`/tv/${encodeURIComponent(e)}/season/${n}`,"pt-BR"):Promise.resolve(null),n!==null&&n>0?D(`/tv/${encodeURIComponent(e)}/season/${n}`,"en-US"):Promise.resolve(null)]),u=[];he(u,s),he(u,i);let f=bt(o,n);for(let S of f.titles)x(u,S);let l=[...f.seasonTitles];for(let S of[a,c])S&&mt(S.name)&&x(l,S.name);let p=[];ue(p,e,n);for(let S of p)x(l,S);let m=[...u];for(let S of l)x(m,S);let d=_(s?.title||s?.name||i?.title||i?.name||u[0]||""),h=String(s?.release_date||s?.first_air_date||i?.release_date||i?.first_air_date||"").slice(0,4),y=String(a?.air_date||c?.air_date||"").slice(0,4),g=(Array.isArray(s?.seasons)&&s.seasons.length?s.seasons:Array.isArray(i?.seasons)?i.seasons:[]).map(S=>({season_number:Number(S?.season_number)||0,episode_count:Number(S?.episode_count)||0})),C=Array.isArray(a?.episodes)&&a.episodes.length?a:Array.isArray(c?.episodes)&&c.episodes.length?c:a||c,U=(Array.isArray(C?.episodes)?C.episodes:[]).filter(S=>S&&typeof S=="object").map(S=>({episode_number:Number(S.episode_number)||0,episode_type:S.episode_type||""})),T={tmdbId:String(e),mediaType:t,season:n,episode:r,isMovie:t==="movie",isSpecial:t!=="movie"&&n===0,title:d,titles:m,baseTitles:u,year:/^\d{4}$/.test(h)?h:"",seasonYear:/^\d{4}$/.test(y)?y:"",seasonTitles:l,overrideTitles:p,allSeasons:g,seasonEpisodeCount:Number(C?.episode_count)||U.length,seasonEpisodes:U},A=String(s?.original_language||i?.original_language||"").toLowerCase(),Y=n>1?_(c?.name||a?.name||i?.name||s?.name||d):_(i?.name||i?.title||s?.original_name||s?.original_title||d),E=/^(?:ja|zh|ko)$/.test(A)?await vt(T,Y):{titles:[],searchTitles:[],seasonSpecific:!1,anilist:null};for(let S of E.titles)x(T.titles,S,24),E.seasonSpecific&&x(T.seasonTitles,S,24);T.anilist=E.anilist;let Ve=[s,i].some(S=>Array.isArray(S?.genres)&&S.genres.some(ce=>Number(ce?.id)===16||/animation/i.test(String(ce?.name||""))));if(/^(?:ja|zh|ko)$/.test(A)&&Ve&&E.anilist?.id){T.kitsu=await ht(E.anilist.id,t,T),T.kitsuId=T.kitsu?.id||0;for(let S of T.kitsu?.titles||[])x(T.titles,S,32),E.seasonSpecific&&x(T.seasonTitles,S,24)}return T.searchQueries=Ct([...p,...T.kitsu?.title?[T.kitsu.title]:[],...E.searchTitles.slice(0,4),d,...T.titles]),T}async function Ae(e,t,n,r){let s=Te(t),o=n!=null&&String(n).trim()!==""?Number(n):1,a=s==="movie"?null:Number.isSafeInteger(o)&&o>=0?o:1,c=s==="movie"?null:Math.max(1,Number(r)||1),u=`context:${s}:${e}:${a??0}`,f=K(),l=ve(u),p=l===void 0&&!!f.inflight[u],m=await Z(u,()=>At(e,s,a,c));return k()&&N("metadata-cache",{key:u,hit:l!==void 0,coalesced:p,source:l!==void 0?"cache":p?"inflight":"network",mediaType:s,tmdbId:String(e),season:a,title:String(m?.title||"").slice(0,120)}),xt(m,c)}function Ct(e){let t=[];for(let n of e||[]){let r=_(n);r.length>=2&&x(t,r,8)}return t}var Mt=/^\d+(?:st|nd|rd|th)$/,ge=72;var ye=/\b(part|cour|parte)\s*(\d{1,2}|viii|vii|iii|vi|iv|ii|ix|v|x|i)?\b/g;function Se(e){return(w(e).match(/\b\d+\b/g)||[]).map(String)}function Et(e,t){let n=new Set((e||[]).flatMap(Se)),r=Me(t),s=new Set(Q(t).map(i=>i.split(":")[1]).filter(Boolean));return Se(t).some(i=>!n.has(i)&&Number(i)!==r&&!s.has(i))}function Q(e){let t=w(e),n=[];ye.lastIndex=0;let r;for(;(r=ye.exec(t))!==null;)n.push(`${r[1]}:${r[2]||""}`);return[...new Set(n)].sort()}function Nt(e,t){let n=Q(e),r=Q(t);return n.length===r.length&&n.every((s,i)=>s===r[i])}function Ce(e,t){let n=0,r="";for(let s of e||[]){if(!Nt(s,t)||Et([s],t))continue;let i=Math.round(R([s],t)*100);i>=ge&&i>n&&(n=i,r=String(s||""))}return k()&&N("title-score",{candidate:String(t||"").trim().slice(0,120),matchedTitle:r.slice(0,120),score:n,threshold:ge}),n}var kt={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10};function Me(e){let t=w(e),n=/\b(?:season|temporada|staffel|saison|stagione)\s*(\d{1,2}|viii|vii|iii|vi|iv|ii|ix|v|x|i)\b/.exec(t)||/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:a|o)?\s*(?:season|temporada)\b/.exec(t)||/\bs\s*0*(\d{1,2})\b/.exec(t);return n&&(Number(n[1])||kt[n[1]])||0}var _t=[2160,1440,1080,720,480,360,240];function Ee(e){if(typeof e=="string")try{e=JSON.parse(e)}catch{e=null}return e&&typeof e=="object"&&!Array.isArray(e)?e:{}}function It(e){if(e!=null)return Ee(e);let t=typeof globalThis>"u"?{}:globalThis;return Ee(t.SCRAPER_SETTINGS||t.scraperSettings)}function Ne({supportsQuality:e=!0,supportsAudio:t=!0}={}){let n=[{type:"header",label:"Prefer\xEAncias de reprodu\xE7\xE3o"}];return t&&n.push({type:"select",key:"audioPreference",label:"\xC1udio",options:[{label:"Todos",value:"all"},{label:"Somente dublado",value:"dubbed"},{label:"Somente legendado",value:"subbed"}],defaultValue:"all"}),e&&n.push({type:"select",key:"minQuality",label:"Qualidade m\xEDnima",options:[{label:"Qualquer",value:"0"},{label:"480p ou mais",value:"480"},{label:"720p ou mais",value:"720"},{label:"1080p ou mais",value:"1080"}],defaultValue:"0"},{type:"toggle",key:"qualityFallback",label:"Usar a melhor qualidade dispon\xEDvel quando n\xE3o houver a m\xEDnima",defaultValue:!1}),n}function ee(e){let t=String(e||"").match(/(?:^|[^\d])(2160|1440|1080|720|480|360|240)\s*p?(?:[^\d]|$)/i);return t?Number(t[1]):0}function B(e){return ee(e?.quality)||ee(e?.name)||ee(e?.title)}function Ot(e){let t=[e?.language,e?.name,e?.title].filter(Boolean).join(" ").toLowerCase();return/\b(?:dublado|dubbed|dub|pt(?:[-_ ]?br)?)\b|portugu[eê]s/.test(t)?"dubbed":/\b(?:legendado|subbed|sub|leg|ja|jp|zh)\b|japon[eê]s|chin[eê]s|original/.test(t)?"subbed":""}function $t(e){let t=String(e.audioPreference||e.audio||"").toLowerCase();if(/dub|dublado|pt/.test(t))return"dubbed";if(/sub|leg|legendado|ja/.test(t))return"subbed";let n=e.dubOnly===!0||String(e.dubOnly).toLowerCase()==="true",r=e.legOnly===!0||String(e.legOnly).toLowerCase()==="true";return n&&!r?"dubbed":r&&!n?"subbed":""}function Dt(e){let t=Number.parseInt(e.minQuality,10);return _t.includes(t)?t:0}function Rt(e){return e.qualityFallback===!0||String(e.qualityFallback).toLowerCase()==="true"}function q(e){return[...e||[]].sort((t,n)=>{let r=B(n)-B(t);return r||String(t?.name||t?.title||"").localeCompare(String(n?.name||n?.title||""))})}function ke(e,t){let n=Array.isArray(e)?e.filter(Boolean):[];if(!n.length)return[];let r=It(t),s=$t(r),i=Dt(r),o=s?n.filter(f=>Ot(f)===s):n;if(!o.length)return[];if(!i)return q(o);let a=o.filter(f=>{let l=B(f);return!l||l>=i});if(a.length)return q(a);if(!Rt(r))return[];let c=o.map(B).filter(Boolean);if(!c.length)return q(o);let u=Math.max(...c);return q(o.filter(f=>B(f)===u))}var $=["2160p","1440p","1080p","720p","480p","360p","240p"];var Ln=600*1e3;function _e(e){let t=String(e||"").trim();try{/^"(?:\\.|[^"])*"$/.test(t)&&(t=JSON.parse(t))}catch{}for(let n=0;n<3;n+=1)t=t.replace(/\\\\/g,"\\").replace(/\\u0026/gi,"&").replace(/\\u003d/gi,"=").replace(/\\u002f/gi,"/").replace(/\\\//g,"/");return t.trim()}function Bt(...e){let t=e.filter(Boolean).join(" ");if(/\b(?:full\s*hd|fullhd|fhd)\b/i.test(t))return"1080p";let n=t.match(/(?:^|[^\d])(2160|1440|1080|720|480|360|240)p?(?:[^\d]|$)/i);return n?`${n[1]}p`:"Auto"}var jt=[[/\bremux\b/i,"REMUX"],[/\b(?:blu[-\s]?ray|bdremux|bdrip|brrip)\b/i,"Blu-ray"],[/\bweb[-\s]?dl\b/i,"WEB-DL"],[/\bweb[-\s]?rip\b/i,"WEB-Rip"],[/\bhdtv\b/i,"HDTV"],[/\b(?:dvdrip|dvd)\b/i,"DVD"],[/\bhdrip\b/i,"HDRip"]],Pt=[[/\b(?:hevc|h[.\s-]?265|x265)\b/i,"H.265"],[/\b(?:avc|h[.\s-]?264|x264)\b/i,"H.264"],[/\bav1\b/i,"AV1"],[/\bvp9\b/i,"VP9"]];function Lt(e){let t=[];return/\bhdr10\+/i.test(e)||/\bhdr10plus\b/i.test(e)?t.push("HDR10+"):/\bhdr10\b(?!\s*[:=])/i.test(e)?t.push("HDR10"):/\bhdr\b(?!\s*[:=])/i.test(e)&&t.push("HDR"),(/\bdolby[.\s-]?vision\b/i.test(e)||/\bdovi\b/i.test(e)||/\bdv\b(?!\s*[:=])/i.test(e))&&t.push("Dolby Vision"),/\bsdr\b(?!\s*[:=])/i.test(e)&&t.push("SDR"),t}function Ut(e){let t="";/\btruehd\b/i.test(e)?t="TrueHD":/\b(?:ddp|eac3|dd\+)/i.test(e)?t="DDP":/\bdts(?:[-\s]?hd)?\b/i.test(e)?t="DTS":/\b(?:ac3|dd)\b/i.test(e)?t="AC3":/\baac\b/i.test(e)?t="AAC":/\bflac\b/i.test(e)?t="FLAC":/\bopus\b/i.test(e)&&(t="OPUS");let n=e.match(/\b([257])[.\s]([01])\b/),r=n?`${n[1]}.${n[2]}`:"",s=t&&r?`${t} ${r}`:t,i=/\batmos\b/i.test(e)?"Atmos":"";return[s,i].filter(Boolean).join(" ")}function Kt(e){let t=e.match(/\b(\d+(?:[.,]\d+)?)\s*(gb|mb)\b/i);return t?`${t[1].replace(",",".")} ${t[2].toUpperCase()}`:""}function qt(...e){let t=e.filter(Boolean).map(s=>String(s)).join(" ");if(!t)return[];let n=[],r=s=>{s&&!n.some(i=>i.toLowerCase()===s.toLowerCase())&&n.push(s)};for(let[s,i]of jt)s.test(t)&&r(i);for(let[s,i]of Pt)s.test(t)&&r(i);for(let s of Lt(t))r(s);return/\b10[-\s]?bit\b/i.test(t)&&r("10-bit"),r(Ut(t)),r(Kt(t)),n}function j(e){return/^https?:\/\//i.test(String(e||""))}function Ht(e){let t={},n=/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g,r;for(;(r=n.exec(String(e||"")))!==null;)t[r[1].toLowerCase()]=r[2]??r[3]??r[4]??"";return t}function Wt(e){if(Array.isArray(e))return e;if(e&&typeof e=="object")return[e];if(typeof e!="string")return[];let t=[],n=/<track\b([^>]*)>/gi,r;for(;(r=n.exec(e))!==null;){let s=Ht(r[1]);s.kind&&!/^(?:subtitles|captions)$/i.test(s.kind)||t.push({url:s.src||s["data-src"],language:s.srclang||s.lang,name:s.label})}return t}function Ft(e,{baseUrl:t="",headers:n,provider:r="Plugin"}={}){let s=new Set,i=[];for(let o of Wt(e)){let a=typeof o=="string"?o:o?.url||o?.file||o?.src||o?.source||"",c=V(_e(a),t);if(!j(c)||s.has(c))continue;s.add(c);let u=String(typeof o=="object"&&(o.language||o.lang||o.srclang||o.label)||"Unknown").trim()||"Unknown",f=String(typeof o=="object"&&(o.name||o.title||o.label)||r).trim()||r,l=typeof o=="object"&&o.headers&&typeof o.headers=="object"?{...n||{},...o.headers}:n,p={id:`${u}:${c}`,url:c,language:u,name:f};l&&Object.keys(l).length&&(p.headers=l),i.push(p)}return i}function te(e){let t=String(e||"");return/videoplayback|googlevideo\.com/i.test(t)?/mime=(?:application|video)(?:%2F|\/)(?:x-)?(?:mpegurl|vnd\.apple\.mpegurl)/i.test(t)?"hls":"mp4":/\.m3u8(?:[?#&]|$)/i.test(t)?"hls":/\.(?:mp4|mkv|webm)(?:[?#&]|$)/i.test(t)?"mp4":"direct"}function Yt(e){let t=String(e||"").trim();return t?/dublado|dubbed|portugu[eê]s|^pt(?:[-_]?br)?$/i.test(t)?"Dublado":/legendado|subbed|japon[eê]s|chin[eê]s|original|^(?:ja|jp|zh)$/i.test(t)?"Legendado":t:""}function zt(e){try{let t=new URL(e).hostname.replace(/^www\./i,"").toLowerCase();if(/(?:googlevideo\.com|drive\.usercontent\.google\.com|drive\.google\.com)/.test(t))return"Google Drive";if(/(?:^|\.)akumast\./.test(t))return"Akumast";if(/(?:^|\.)(?:vk\.com|vkvideo\.ru|vkuseraudio\.net|vkvd\d*\.mycdn\.me)/.test(t))return"VK";if(/(?:^|\.)mail\.ru$/.test(t))return"Mail.ru";if(/incvideo|secvideo/.test(t))return"IncVideo";if(/animestvs/.test(t))return"AnimesTVS";if(/blogger/.test(t))return"Blogger";if(/alibaba/.test(t))return"Alibaba";if(/odacdn|odacdn\.com/.test(t))return"ODACDN";let n=t.split("."),r=n.length>2?n[n.length-2]:n[0];return r?r.charAt(0).toUpperCase()+r.slice(1):"Servidor"}catch{return"Servidor"}}function Ie({provider:e,url:t,quality:n,language:r,title:s,headers:i,subtitles:o,type:a,server:c}){let u=_e(t);if(!j(u))return null;let f=a||te(u),l=String(e||"Kamirama").trim()||"Kamirama",p=n||Bt(u),m=Yt(r),d=qt(u,s,c),h={name:l,title:l,url:u,quality:p,provider:e,type:f},y=[p,m,...d].filter(Boolean);(y.length>1||y.length===1&&y[0]!=="Auto")&&(h.description=y.join(" \u2022 ")),m&&(h.language=m),i&&Object.keys(i).length&&(h.headers=i);let v=Ft(o,{baseUrl:u,headers:i,provider:e});return v.length&&(h.subtitles=v),k()&&N("stream-extracted",{provider:l,host:zt(u),quality:h.quality,language:h.language||"",streamType:f,headerNames:Object.keys(h.headers||{}).map(g=>String(g).toLowerCase()).sort(),subtitleCount:v.length}),h}function Oe(e){let t=new Map,n=[];for(let r of e||[]){if(!r||!j(r.url))continue;let s=r.headers&&typeof r.headers=="object"?r.headers:{},i=Object.keys(s).map(l=>[String(l).trim().toLowerCase(),String(s[l]??"").trim()]).filter(([l])=>l).sort((l,p)=>l[0]===p[0]?l[1]<p[1]?-1:l[1]>p[1]?1:0:l[0]<p[0]?-1:1),o=(Array.isArray(r.subtitles)?r.subtitles:[]).map(l=>{let p=l?.headers&&typeof l.headers=="object"?l.headers:{};return[String(l?.url||""),String(l?.language||"").trim().toLowerCase(),String(l?.name||"").trim().toLowerCase(),Object.keys(p).map(m=>[String(m).trim().toLowerCase(),String(p[m]??"").trim()]).sort((m,d)=>m[0]===d[0]?m[1]<d[1]?-1:m[1]>d[1]?1:0:m[0]<d[0]?-1:1)]}).sort((l,p)=>{let m=JSON.stringify(l),d=JSON.stringify(p);return m<d?-1:m>d?1:0}),a=JSON.stringify([String(r.url).trim(),String(r.language||"").trim().toLowerCase(),i,o]),c=t.get(a);if(c===void 0){t.set(a,n.length),n.push(r);continue}let u=$.indexOf(n[c].quality),f=$.indexOf(r.quality);f>=0&&(u<0||f<u)&&(n[c]=r)}return n.sort((r,s)=>{let i=$.indexOf(r.quality),o=$.indexOf(s.quality);return(i<0?$.length:i)-(o<0?$.length:o)})}var Vt=/\b(?:break time|movie|filme|film|gekijouban|ova|oad|ona|oav|recap|trailer|preview|compilation)\b/i,re=new Set(["a","an","and","cour","da","das","de","do","dos","dublado","e","for","in","legendado","no","of","o","os","part","parte","season","temporada","the","to","tv"]),Jt=/[\u0400-\u04ff\u0530-\u058f\u0590-\u05ff\u0600-\u06ff\u0900-\u097f\u0e00-\u0e7f\u10a0-\u10ff\u1100-\u11ff\u3040-\u30ff\u3130-\u318f\u3400-\u4dbf\u4e00-\u9fff\ua960-\ua97f\uac00-\ud7af\uf900-\ufaff]/,Gt={"30984:2":["BLEACH: Sennen Kessen-hen","Bleach: Thousand-Year Blood War","Bleach TYBW"],"30984:17":["BLEACH: Sennen Kessen-hen","Bleach: Thousand-Year Blood War","Bleach TYBW"],"30984:18":["BLEACH: Sennen Kessen-hen - Ketsubetsu-tan","Bleach: Thousand-Year Blood War - The Separation","Bleach TYBW Part 2"],"30984:19":["BLEACH: Sennen Kessen-hen - Soukoku-tan","Bleach: Thousand-Year Blood War - The Conflict","Bleach TYBW Part 3"],"30984:20":["BLEACH: Sennen Kessen-hen - Kashin-tan","Bleach: Thousand-Year Blood War - The Calamity","Bleach TYBW Part 4"],"45790:2":["JoJo no Kimyou na Bouken: Stardust Crusaders","JoJo's Bizarre Adventure: Stardust Crusaders"],"45790:3":["JoJo no Kimyou na Bouken: Diamond wa Kudakenai","JoJo's Bizarre Adventure: Diamond is Unbreakable"],"45790:4":["JoJo no Kimyou na Bouken: Ougon no Kaze","JoJo's Bizarre Adventure: Golden Wind"],"45790:5":["JoJo no Kimyou na Bouken Part 6: Stone Ocean","JoJo's Bizarre Adventure: Stone Ocean"]};function b(e){let t=Number.parseInt(e,10);return Number.isSafeInteger(t)&&t>0?t:0}function L(e,t=48){let n=[],r=new Set;for(let s of e||[]){let i=String(s||"").replace(/\s+/g," ").trim(),o=w(i);if(!(!i||!o||r.has(o))&&(r.add(o),n.push(i),n.length>=t))break}return n}function Pe(e){return L([e?.name,...String(e?.alternative_name||"").split(/[,;|\r\n]+/)])}function Qt(e){let t=String(e||""),n=t.match(/\b(?:season|temporada)\s*0*(\d+)\b/i)||t.match(/\b0*(\d+)(?:st|nd|rd|th)\s*(?:season|temporada)\b/i)||t.match(/\b0*(\d+)\s*[:\-]?\s*(?:temporada|season)\b/i)||t.match(/\bs\s*0*(\d{1,2})\b/i);if(n)return b(n[1]);let r=t.match(/\b(II|III|IV|V|VI|VII|VIII|IX)\s*(?::|$)/i);return r&&{ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9}[r[1].toLowerCase()]||0}function ne(e){let t=String(e||"").trim();if(!t||Jt.test(t))return!1;let n=w(t);return n?/^\d+$/.test(n)?/^\d+$/.test(t):!0:!1}function Le(e,t,n){let r=Gt[`${t}:${n}`]||[],s=L([e?.title,...e?.baseTitles||[]]),i=L([...r,...e?.seasonTitles||[]]),o=new Set(s.map(f=>w(f)).filter(Boolean)),a=new Set(r.map(f=>w(f)).filter(Boolean)),c=i.filter(f=>{let l=w(f);return l&&(a.has(l)||!o.has(l))}),u=L([...s,...i]);return{...e,baseTitles:s,seasonTitles:i,specificSeasonTitles:c,knownSeason:r.length>0,scoring:{baseTitles:s.filter(ne),seasonTitles:c.filter(ne),titles:u.filter(ne)}}}function H(e,t){return Math.max(0,...(t||[]).map(n=>Ce(e||[],n)))}function M(e){let t=String(e||"");try{t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch{}return t.toLowerCase().replace(/\b(\d+)(?:st|nd|rd|th)\b/g,"$1").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()}function Ue(e){return M(e).split(" ").filter(t=>t.length>1&&!re.has(t))}function Xt(e){return e===0?12:e===1?8:e===2?4:e<=4?0:-Math.min(12,e)}var Zt=/^(?:\d{1,2}(?:st|nd|rd|th)?|i{1,3}|iv|v|vi{0,3}|ix)$/i;function en(e,t,n=re){for(let r of t||[]){let s=M(r).split(" ").filter(Boolean);if(!s.length)continue;let i=new Set(s);for(let o of e||[]){let a=M(o).split(" ").filter(u=>u&&!n.has(u));if(!a.length||!a.every(u=>i.has(u)))continue;if(!s.filter(u=>!a.includes(u)&&!n.has(u)&&!Zt.test(u)).length)return!0}}return!1}function W(e){let t=M(e);return t?(t=t.replace(/\b(?:part|parte|cour)\s*\d+$/i,"").trim(),t=t.replace(/\b(?:season|temporada)\s*\d+$/i,"").trim(),t=t.replace(/\b\d+\s*(?:season|temporada)$/i,"").trim(),t=t.replace(/\b\d+(?:st|nd|rd|th)\s*(?:season|temporada)$/i,"").trim(),t):""}function Ke(e,t,n,r){let s=Pe(e);if(!s.length)return null;let i=H(t?.scoring?.baseTitles||[],s),o=H(t?.scoring?.seasonTitles||[],s),a=H(t?.scoring?.titles||[],s),c=H([t?.title].filter(Boolean),s),u=Math.max(i,o,a),f=n==="movie",l=b(e.year),p=f?1:b(r)||1,m=Math.max(0,...s.map(Qt)),d=!f&&p===1&&m>1,h=!f&&en(t?.scoring?.baseTitles||[],s),y=p>1&&m===p&&h,v=Vt.test(s.join(" "));if(!f&&v&&Math.max(i,o)<100||u<86&&!y&&!(d&&u>=72))return null;let g=f?b(t?.year):b(t?.seasonYear)||b(t?.year),C=g&&l?Math.abs(g-l):0,U=!!(t?.seasonYear&&l&&Math.abs(Number(t.seasonYear)-l)<=1),T=!f&&m>0&&m!==p,A=1;if(f){if(A=1,C>=6&&c<100)return null}else if(p===1){if(A=1,!d&&C>=4&&c<100)return null}else if(o>=86&&(!T||U))A=3;else if(y)A=2;else{if(T)return null;A=0}let Y=Number(e.dubbed)===1,E=Number(e.has_dubbed)===1;return{item:e,names:s,dubbed:Y,hasDubbed:E,tier:A,laterSeason:d,special:v,strict:A>=2,structured:A>=2,baseScore:i,seasonScore:o,overallScore:a,primaryScore:c,seasonHint:m,suffix:h,yearDistance:C,score:u+(g&&l?Xt(C):0)}}function tn(e,t){return t.tier-e.tier||t.seasonScore-e.seasonScore||t.score-e.score||e.yearDistance-t.yearDistance||b(t.item?.views)-b(e.item?.views)||b(e.item?.id)-b(t.item?.id)}var nn=5,rn=6;function qe(e,t){let n=[];for(let r of[!1,!0]){let s=(e||[]).filter(d=>r?d.dubbed||d.hasDubbed:!d.dubbed).sort(tn);if(!s.length)continue;let i=s.filter(d=>d.strict),o=i[0],a=o?i:[s.find(d=>!d.laterSeason)||s[0]].filter(Boolean),c=[],u=new Set;if(o){let d=W(o.names?.[0]||o.item?.name),h=d?i.filter(y=>W(y.names?.[0]||y.item?.name)===d):[o];for(let y of h){let v=M(y.names?.[0]||y.item?.name);if(!(!v||u.has(v))&&(u.add(v),c.push(y),c.length>=nn))break}}else a[0]&&(u.add(M(a[0].names?.[0]||a[0].item?.name)),c.push(a[0]));if(!c.length)continue;let f=c[0],l=W(f.names?.[0]||f.item?.name),p=b(f.item?.year),m=[];if(l&&l.split(" ").filter(Boolean).length>=2){for(let d of s){if(d.special||c.includes(d))continue;let h=W(d.names?.[0]||d.item?.name);if(!h||!(h===l||h.startsWith(`${l} `)||l.startsWith(`${h} `)))continue;let v=b(d.item?.year);if(p&&v&&v<p)continue;let g=M(d.names?.[0]||d.item?.name);if(!(!g||u.has(g))&&(u.add(g),m.push(d),m.length>=rn))break}m.sort((d,h)=>b(d.item?.year)-b(h.item?.year)||b(d.item?.id)-b(h.item?.id))}n.push({dubbed:r,strict:!!o,candidates:c,continuations:m})}return n}function se(e){for(let i of[e?.episodeNumber,e?.episode_number,e?.number,e?.episode]){let o=b(i);if(o)return[o]}let n=String(e?.name||e?.title||"").match(/(?:epis[oó]dio|episode|ep\.?|cap[ií]tulo)\s*0*(\d+)(?:\s*(?:[,e\-]|e)\s*0*(\d+))?/i);if(!n)return[];let r=b(n[1]),s=b(n[2]);return s===r+1?[r,s]:r?[r]:[]}function sn(e){return(e||[]).some(t=>se(t).length>0)}function on(e){let t=0;for(let n of e||[])for(let r of se(n))t=Math.max(t,r);return t||(e||[]).length}function P(e,t){let n=[...new Set((t||[]).map(b).filter(Boolean))];for(let r of n)for(let s of e||[])if(se(s).includes(r))return s;return null}function an(e){let t=b(e?.season),n=b(e?.episode);if(!t||!n)return 0;let r=0;for(let s of e?.allSeasons||[]){let i=b(s?.season_number);i>0&&i<t&&(r+=b(s?.episode_count))}return r>0?r+n:0}function $e(e,t,n){if(n<=1)return!0;let r=b(e?.seasonEpisodeCount);return r>0&&(t||[]).length<=r+1}function De(e,t,n,r){if(!Array.isArray(e)||!e.length)return null;if(t?.isMovie)return e[0];let s=b(r)||1,i=b(t?.season)||1,o=!!(n?.structured||(n?.tier||0)>=2),a=[s,...t?.episodeCandidates||[]],c=[...t?.globalEpisodeCandidates||[],t?.absoluteEpisode,an(t)];if(o){let u=P(e,a);if(u)return u;let f=P(e,c);if(f)return f}else{let u=P(e,c);if(u)return u;if($e(t,e,i)){let f=P(e,a);if(f)return f}}return!sn(e)&&(o||$e(t,e,i))&&e[s-1]||null}function Re(e){if(!Array.isArray(e)||e.length<2)return!1;let t=e.map(n=>new Set(M(n?.names?.[0]||n?.item?.name).split(" ").filter(r=>r.length>=2&&!re.has(r))));for(let n=0;n<t.length;n+=1)for(let r=n+1;r<t.length;r+=1){let s=0;for(let i of t[n])t[r].has(i)&&(s+=1);if(s<2)return!1}return!0}function Be(e){return[...e].sort((t,n)=>{let r=b(t?.item?.year)||9999,s=b(n?.item?.year)||9999;return r-s||b(t?.item?.id)-b(n?.item?.id)})}function je(e,t){let n=b(t);if(!n)return null;let r=0;for(let s of e||[]){let i=on(s?.rows||[]);if(n>r&&n<=r+i){let o=n-r,a=P(s.rows,[o]);if(a)return{candidate:s,row:a,localEpisode:o}}r+=i}return null}function ie(e,t,n){let r=(e?.candidates||[]).filter(o=>Array.isArray(o?.rows)&&o.rows.length);if(!r.length)return null;if(e.strict){if(r.length>1&&Re(r)){let o=je(Be(r),n);if(o)return o}for(let o of r){let a=De(o.rows,t,o,n);if(a)return{candidate:o,row:a}}return null}let s=r[0],i=De(s.rows,t,s,n);if(i)return{candidate:s,row:i};if(r.length>1&&Re(r)){let o=je(Be(r),n);if(o)return o}return null}function oe(e){let t=new Map,n=new Map;for(let r of e||[]){let s=new Set;for(let i of Pe(r)){let o=M(i);o&&(t.has(o)||t.set(o,new Set),t.get(o).add(r));for(let a of Ue(i))a.length>=3&&s.add(a)}for(let i of s)n.has(i)||n.set(i,new Set),n.get(i).add(r)}return{exact:t,tokens:n}}function He(e,t,n=oe(e)){let r=new Set,s=new Map;for(let c of L([...t.titles||[],...t.baseTitles||[],...t.seasonTitles||[]])){let u=M(c);for(let f of n.exact.get(u)||[])r.add(f);for(let f of new Set(Ue(c)))if(!(f.length<3))for(let l of n.tokens.get(f)||[])s.set(l,(s.get(l)||0)+1)}let i=[...s].sort((c,u)=>u[1]-c[1]||b(u[0]?.views)-b(c[0]?.views)),o=[...r],a=new Set(o);for(let[c]of i)if(!a.has(c)&&(a.add(c),o.push(c),o.length>=400))break;return o}var We="https://animes-api-v6.homura.online",cn="Homura",un="Dart/3.10 (dart:io)",ln="U8EUCn0ARJ8WwKi3LE0B7ewWc",Fe=new Map,F=new Map,Ye=new Map,ze=new WeakMap;function fn(){return ln}function dn(e){let t=String(e||"").trim();return/^https:\/\//i.test(t)&&j(t)?t:""}function pn(e){let t={};return e?.user_agent&&(t["User-Agent"]=String(e.user_agent)),e?.origin&&(t.Origin=String(e.origin)),e?.referer&&(t.Referer=String(e.referer)),t}async function ae(e,t,n=0){let r=`${t}:${e}`,s=Fe.get(r);if(n&&s&&Date.now()-s.at<n)return s.value;if(F.has(r))return F.get(r);let i=O(`${We}/${String(e).replace(/^\/+/,"")}`,{headers:I(We,{Authorization:`Bearer ${t}`,Accept:"application/json","Content-Type":"application/json","User-Agent":un})}).then(o=>(n&&Fe.set(r,{at:Date.now(),value:o}),o));F.set(r,i);try{return await i}finally{F.delete(r)}}async function mn(e){let t=Ye.get(e);if(t&&Date.now()-t.at<1800*1e3)return t.value;let n=await ae("/v3/anime/list",e,1800*1e3),s=(Array.isArray(n)?n:Array.isArray(n?.items)?n.items:[]).filter(i=>b(i?.id)&&Number(i?.hidden)!==1);return Ye.set(e,{at:Date.now(),value:s}),s}function bn(e){let t=ze.get(e);if(t)return t;let n=oe(e);return ze.set(e,n),n}async function hn(e,t,n){let r=await ae(`/v3/anime/episodes/${e}`,n,3e5);if(Array.isArray(r))return r;let s=r?.[t?"dubbed":"subbed"];return Array.isArray(s)?s:[]}async function gn(e,t,n){let r=b(e?.id);if(!r)return null;let s=await ae(`/episode/stream/${r}`,n,30*1e3),i=dn(s?.stream||s?.url||s?.fallback_stream);return i?Ie({provider:cn,url:i,quality:s?.quality||"720p",language:t?"pt-BR":"ja",type:/\.mpd(?:[?#&]|$)/i.test(i)?"dash":te(i),headers:pn(s)}):null}async function yn(e,t,n,r){let s=async a=>({...a,rows:await hn(b(a.item.id),e.dubbed,r).catch(()=>[])}),i=await Promise.all(e.candidates.map(s)),o=ie({...e,candidates:i},t,n);if(!o&&e.continuations?.length){let a=await Promise.all(e.continuations.map(s));o=ie({...e,strict:!1,candidates:[...i,...a]},t,n)}return o?gn(o.row,e.dubbed,r):null}async function Sn(e,t,n,r,s){let i=b(e&&typeof e=="object"?e.id||e.tmdbId:e),o=t==="movie"?"movie":"tv",a=o==="movie"?1:b(n),c=o==="movie"?1:b(r),u=fn();if(!i||!a||!c)return[];try{let f=await Ae(i,o,a,c);if(!f?.requestValid||f.isSpecial||!f.titles?.length)return[];let l=Le(f,i,a);l.isMovie=o==="movie";let p=await mn(u),m=He(p,l,bn(p)).map(y=>Ke(y,l,o,a)).filter(Boolean),d=qe(m,o);if(!d.length)return[];let h=await Promise.all(d.map(y=>yn(y,l,c,u).catch(()=>null)));return ke(Oe(h.filter(Boolean)),s)}catch(f){let l=Number(f?.status)||0;return console.log(`[Homura] ${l===401||l===403?"Token inv\xE1lido ou acesso negado.":"Falha ao consultar cat\xE1logo/epis\xF3dio."}`),[]}}function vn(){return Ne()}
+// providers/homura.js — provider Homura (2026-12-15)
+//
+// Fonte: API animes-api-v6.homura.online (apps Homura Animes /
+// Homura Play / Play Animes TV — mesma base), anime/donghua +
+// dorama. Análise e probe na Render aprovados em 2026-12-15
+// (APPS-ANIME-2026-12-15-ANALISE.md): ~8,5 mil títulos (820
+// dorama), dub/leg explícito, MP4 direto Range 206 sem
+// Referer, assinatura ~4 h NÃO presa a IP (cross-IP provado:
+// URL gerada na Render tocou da VM).
+//
+// QUALIDADE (correção v0.9.61, Davi no celular 2026-12-15):
+// a API NÃO declara qualidade em nenhuma rota (lista/episódios/
+// stream conferidos campo a campo) e o teto NÃO é 720p — o
+// rótulo fixo 720p da v0.9.60 veio das amostras antigas
+// (Kimetsu/Jujutsu/Round 6 = 1280×720), mas títulos recentes
+// são majoritariamente 1920×1080 e mistura por faixa (ex.
+// Gachiakuta E1 dublado 1080p, legendado 720p; BLEACH TYBW
+// invertido). Qualidade é MEDIDA por episódio via probe MP4
+// barato (ver probeQuality): ~6–8 KB de Range, cache 24 h por
+// episodeId no probecache. Probe falhou = cartão sem qualidade
+// (nunca chutar 720p/1080p).
+//
+// EXCEÇÃO aprovada pelo Davi em 2026-12-15 (modelo Carnaval/
+// GoodVideos): a API só responde com o Bearer estático embutido
+// no app oficial (sem header = 403; não há endpoint que emita
+// token nem login/guest). O valor abaixo foi extraído do APK
+// oficial, assina como o app e é revogável por rotação — se
+// rotacionar, o provider retorna erro transitório até atualizar
+// (reserva mapeada: front HakaiAnimes, mesma base via AES).
+// UA também é gate: Chrome/mobile toma 403 {"message":
+// "Forbidden"}; UA Dart (o do app) passa — provado da VM.
+//
+// Cadeia:
+//   1. GET /v3/anime/list — índice completo (597 KB gzip /
+//      3,30 MB decodificado, ETag c/ revalidação 304 grátis).
+//      Itens {id, name (romaji), alternative_name (lista por
+//      vírgula, inclui título EN/PT), genres, year, dubbed,
+//      has_dubbed, hidden, views, cover, card_cover}.
+//      Temporada/arco = entrada separada ("Jujutsu Kaisen 2nd
+//      Season", "Kimetsu no Yaiba 2: Yuukaku-hen", "Date A Live
+//      II", arco sem número "Kimetsu no Yaiba: Hashira
+//      Geiko-hen"); One Piece numeração absoluta (sub ~1180,
+//      dub ~891). dubbed=1 = entrada só dublada (subbed vazio);
+//      has_dubbed=1 = tem lista dubbed além da subbed.
+//   2. GET /v3/anime/episodes/{id} — {subbed:[{id,name:
+//      "Episódio NN",duration,thumbnail}], dubbed:[...]}.
+//      Id inexistente = 200 com listas vazias (vazio legítimo).
+//   3. GET /episode/stream/{episodeId} — {stream (MP4 assinado
+//      cdn-*.hmr-cdn-768920.com/sN/{id}.mp4?expires&signature,
+//      ~3–4 h), fallback_stream, user_agent, origin, referer}
+//      (os três últimos vazios nas amostras; mídia direta sem
+//      Referer). Stream resolvido fresco por request — quem
+//      cacheia resultado é o handler, com TTL curto.
+//
+// Casamento: título normalizado frase completa (info.title PT +
+// info.originalTitle; original em kanji/hangul normaliza p/
+// vazio e só o título PT casa — alternative_name costuma trazer
+// o título EN/PT). Chaves: nome/alternativos exatos, base sem
+// marcador de temporada (Nnd Season/Season N/N:/N final/romano
+// II–VI/Part N) e base sem subtítulo após ":" (arco). Entrada
+// com marcador da temporada pedida ganha; exata sem marcador é
+// a temporada 1; temporada >1 sem marcador cai na heurística de
+// arco (entradas sem marcador por ano, índice temporada-1 —
+// risco arco×TMDB igual aos providers atuais). Ano ±1 é filtro
+// na temporada 1 (desempata remake/dorama homônimo, ex. Mouse
+// anime 2003 × Mouse dorama 2021) e piso nas demais. Entrada
+// Movie/Filme fora (só série). Episódio pelo número direto na
+// entrada — cobre a numeração absoluta do One Piece e a interna
+// da entrada de temporada; se não existir no candidato primário,
+// tenta os próximos (teto 3 entradas).
+//
+// Gate interno: só série com idioma original ja (anime) ou
+// ko/zh/ja/th (dorama/donghua); desconhecido roda, outro idioma
+// conhecido retorna [] sem rede — sem isso toda lista de série
+// pagaria o índice. ÁUDIO pelas listas subbed/dubbed explícitas
+// (Legendado hardsub presumido, sem faixa de legenda).
+//
+// BANDA (Render, teto 5 GB/mês): índice singleton lazy TTL 6 h
+// com ETag (304 = 0 B), stale em erro, mapa mínimo em memória.
+// Carregado por https cru com tetos próprios (fio ≤ 2 MB,
+// decodificado ≤ 8 MB, timeout 10 s) estilo LikePlay: o
+// fetchguard corta corpo em 4 MB e a carga compartilhada não
+// pode morrer no deadline de um job. Episódios em cache slim
+// (só número->id) TTL 1 h, teto 50 entradas (One Piece:
+// 298 KB decodificado viram dois mapas). Probe de qualidade:
+// 2 Range curtos (4 KB + 2 KB) por episódio, cache 24 h —
+// ~12 KB/título frio, zero no quente.
+// Falha transitória (rede/timeout/403/429/5xx) LANÇA p/ não
+// cachear vazio; sem match/episódio/stream 404 é [] legítimo.
+
+const https = require('node:https');
+const zlib = require('node:zlib');
+const probeCache = require('../lib/probecache');
+
+const BASE = 'https://animes-api-v6.homura.online';
+// Constante do protocolo do app oficial (exceção aprovada — ver topo).
+const BEARER = 'U8EUCn0ARJ8WwKi3LE0B7ewWc';
+const UA = 'Dart/3.5 (dart:io)';
+const INDEX_TTL_MS = 6 * 60 * 60 * 1000;
+const INDEX_RETRY_MS = 15 * 60 * 1000;
+const INDEX_WIRE_CAP = 2 * 1024 * 1024;
+const INDEX_DECODED_CAP = 8 * 1024 * 1024;
+const INDEX_TIMEOUT_MS = 10000;
+const FETCH_TIMEOUT_MS = 8000;
+const EPISODES_TTL_MS = 60 * 60 * 1000;
+const EPISODES_CACHE_MAX = 50;
+const MAX_CANDIDATES = 3;
+const GATE_LANGS = new Set(['ja', 'ko', 'zh', 'th']);
+const MEDIA_RE = /^https:\/\/[a-z0-9-]+\.hmr-cdn-768920\.com\/[^?#]+\.mp4(?:\?[^#]*)?$/i;
+
+let indexState = null; // { at, etag, exact: Map, base: Map, arc: Map }
+let indexInflight = null;
+const episodesCache = new Map(); // animeId -> { at, subbed: Map, dubbed: Map }
+
+function normalize(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+const ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
+
+// Extrai marcador de temporada de um nome: devolve { season, base }
+// ou null. "2nd Season"/"Season 2"/"2:"/"2" final/romano final.
+// Número final só 2–9 (título que termina em número grande, ex.
+// "Mob Psycho 100", não é temporada; romano cobre II–VI).
+function seasonMarker(name) {
+  const s = String(name || '').trim();
+  let m = /\b(\d{1,2})(?:st|nd|rd|th)\s+season\b/i.exec(s) ||
+    /\bseason\s+(\d{1,2})\b/i.exec(s);
+  if (m) {
+    const base = (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length))
+      .replace(/[:\-–]\s*$/, '').trim();
+    return { season: Number(m[1]), base };
+  }
+  m = /^(.+?)\s+([2-9])\s*:\s*\S/.exec(s); // "Kimetsu no Yaiba 2: Yuukaku-hen"
+  if (m) return { season: Number(m[2]), base: m[1].trim() };
+  m = /^(.+?)\s+([2-9])$/.exec(s); // "3-gatsu no Lion 2", "Demon Slayer 2"
+  if (m) return { season: Number(m[2]), base: m[1].trim() };
+  m = /^(.+?)\s+(II|III|IV|V|VI)$/.exec(s); // "Date A Live II"
+  if (m) return { season: ROMAN[m[2].toLowerCase()], base: m[1].trim() };
+  return null;
+}
+
+// v0.9.64: build em chunks com yield (mesmo motivo do LikePlay:
+// nao bloquear o event loop/manifest sob carga na CPU 0.15).
+async function buildIndex(items) {
+  const exact = new Map();
+  const base = new Map();
+  const arc = new Map();
+  const push = (map, key, entry) => {
+    if (!key) return;
+    let arr = map.get(key);
+    if (!arr) { arr = []; map.set(key, arr); }
+    if (!arr.includes(entry)) arr.push(entry);
+  };
+  let n = 0;
+  for (const it of items) {
+    if (++n % 1000 === 0) await new Promise((r) => setImmediate(r));
+    if (!it || typeof it.id !== 'number' || !it.name) continue;
+    const entry = {
+      id: it.id,
+      year: typeof it.year === 'number' && it.year > 0 ? it.year : null,
+      hasDubbed: it.has_dubbed === 1 || it.dubbed === 1,
+      isDorama: /dorama/i.test(String(it.genres || '')),
+      movie: /\b(movie|filme)\b/i.test(it.name),
+      views: typeof it.views === 'number' ? it.views : 0,
+      seasons: new Set(),
+    };
+    const names = [it.name];
+    const alt = String(it.alternative_name || '').trim();
+    if (alt) {
+      names.push(alt); // título com vírgula no meio casa inteiro
+      for (const part of alt.split(',')) {
+        const p = part.trim();
+        if (p && p !== alt) names.push(p);
+      }
+    }
+    for (const name of names) {
+      push(exact, normalize(name), entry);
+      // Variantes exatas: sem "(ano)"/"(ONA)" final, sem " - Dorama".
+      const stripped = name
+        .replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
+        .replace(/\s*\(ona\)\s*$/i, '')
+        .replace(/\s*-\s*dorama\s*$/i, '');
+      if (stripped !== name) push(exact, normalize(stripped), entry);
+      const marker = seasonMarker(name) || seasonMarker(stripped);
+      if (marker) {
+        entry.seasons.add(marker.season);
+        push(base, normalize(marker.base), entry);
+      }
+      const part = /\bpart\s+(\d{1,2})\b/i.exec(name);
+      if (part) {
+        push(base, normalize(name.replace(part[0], ' ').replace(/[:\-–]\s*$/, '')), entry);
+      }
+      const colon = name.indexOf(':');
+      if (colon > 0) push(arc, normalize(name.slice(0, colon)), entry);
+      // Prefixos do nome (>= 2 tokens): entrada de arco cujo
+      // alternativo começa com o título completo casa a query PT
+      // ("Demon Slayer: Kimetsu no Yaiba Hashira Training Arc" p/
+      // a query "Demon Slayer: Kimetsu no Yaiba", que sozinha só
+      // casaria a entrada base da temporada 1).
+      const tokens = normalize(name).split(' ').filter(Boolean);
+      for (let n = 2; n < tokens.length; n++) {
+        push(arc, tokens.slice(0, n).join(' '), entry);
+      }
+    }
+  }
+  return { exact, base, arc };
+}
+
+// GET cru do índice com tetos próprios (ver cabeçalho). Resolve
+// { status, etag, text } — text null no 304.
+function fetchIndexRaw(etag) {
+  return new Promise((resolve, reject) => {
+    const headers = {
+      Authorization: 'Bearer ' + BEARER,
+      'User-Agent': UA,
+      Accept: 'application/json',
+      'Accept-Encoding': 'gzip',
+    };
+    if (etag) headers['If-None-Match'] = etag;
+    const req = https.get(BASE + '/v3/anime/list', { headers }, (res) => {
+      if (res.statusCode === 304) {
+        res.resume();
+        return resolve({ status: 304, etag, text: null });
+      }
+      if (res.statusCode !== 200) {
+        res.resume();
+        return reject(new Error('Homura índice HTTP ' + res.statusCode));
+      }
+      const enc = String(res.headers['content-encoding'] || '').toLowerCase();
+      let stream = res;
+      if (enc === 'gzip') stream = res.pipe(zlib.createGunzip());
+      else if (enc === 'br') stream = res.pipe(zlib.createBrotliDecompress());
+      let wire = 0;
+      res.on('data', (chunk) => {
+        wire += chunk.length;
+        if (wire > INDEX_WIRE_CAP) req.destroy(new Error('Homura índice fio > teto'));
+      });
+      const chunks = [];
+      let total = 0;
+      stream.on('data', (chunk) => {
+        total += chunk.length;
+        if (total > INDEX_DECODED_CAP) {
+          req.destroy(new Error('Homura índice decodificado > teto'));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      stream.on('end', () => resolve({
+        status: 200,
+        etag: res.headers.etag || null,
+        text: Buffer.concat(chunks, total).toString('utf8'),
+      }));
+      stream.on('error', reject);
+      res.on('error', reject);
+    });
+    req.setTimeout(INDEX_TIMEOUT_MS, () =>
+      req.destroy(new Error('Homura índice timeout')));
+    req.on('error', reject);
+  });
+}
+
+async function loadIndex() {
+  const now = Date.now();
+  if (indexState && now - indexState.at < INDEX_TTL_MS) return indexState;
+  if (indexInflight) return indexInflight;
+  indexInflight = (async () => {
+    try {
+      const r = await fetchIndexRaw(indexState && indexState.etag);
+      if (r.status === 304 && indexState) {
+        indexState.at = Date.now();
+        return indexState;
+      }
+      await new Promise((r2) => setImmediate(r2)); // manifest na frente do parse
+      const items = JSON.parse(r.text);
+      if (!Array.isArray(items) || !items.length) {
+        throw new Error('Homura índice vazio');
+      }
+      indexState = { at: Date.now(), etag: r.etag, ...(await buildIndex(items)) };
+      console.log('[homura] índice carregado: ' + items.length + ' títulos');
+      return indexState;
+    } catch (err) {
+      if (indexState) {
+        // Stale em erro: segue com o índice velho, revalida em 15 min.
+        indexState.at = Date.now() - INDEX_TTL_MS + INDEX_RETRY_MS;
+        console.error('[homura] revalidação falhou, índice stale: ' + err.message);
+        return indexState;
+      }
+      throw err; // transitório: handler não cacheia vazio
+    } finally {
+      indexInflight = null;
+    }
+  })();
+  return indexInflight;
+}
+
+async function fetchJson(path) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(BASE + path, {
+      headers: {
+        Authorization: 'Bearer ' + BEARER,
+        'User-Agent': UA,
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('Homura HTTP ' + res.status + ' em ' + path.split('/').slice(0, 3).join('/'));
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function episodeMap(list) {
+  const map = new Map();
+  for (const ep of Array.isArray(list) ? list : []) {
+    if (!ep || typeof ep.id !== 'number') continue;
+    const m = /(\d+)\s*$/.exec(String(ep.name || ''));
+    if (!m) continue;
+    const num = Number(m[1]);
+    if (!map.has(num)) map.set(num, ep.id); // duplicata: primeira vence
+  }
+  return map;
+}
+
+async function loadEpisodes(animeId) {
+  const hit = episodesCache.get(animeId);
+  if (hit && Date.now() - hit.at < EPISODES_TTL_MS) {
+    episodesCache.delete(animeId);
+    episodesCache.set(animeId, hit); // LRU: mais recente por último
+    return hit;
+  }
+  const data = await fetchJson('/v3/anime/episodes/' + animeId);
+  const slim = {
+    at: Date.now(),
+    subbed: episodeMap(data && data.subbed),
+    dubbed: episodeMap(data && data.dubbed),
+  };
+  episodesCache.set(animeId, slim);
+  while (episodesCache.size > EPISODES_CACHE_MAX) {
+    episodesCache.delete(episodesCache.keys().next().value);
+  }
+  return slim;
+}
+
+async function resolveStream(episodeId) {
+  const data = await fetchJson('/episode/stream/' + episodeId);
+  if (!data) return null; // 404: mídia morta, vazio legítimo
+  for (const url of [data.stream, data.fallback_stream]) {
+    if (typeof url === 'string' && MEDIA_RE.test(url)) return url;
+  }
+  return null;
+}
+
+// --- Probe de qualidade MP4 (v0.9.61) ---
+// A API não declara qualidade e ela varia por episódio/faixa
+// (720p no catálogo antigo, 1080p majoritário nos recentes).
+// Medição barata pela estrutura de boxes do MP4, sem baixar o
+// moov inteiro (0,5–1,3 MB — as tabelas de samples inflam):
+//   1. Range 0–4095: acha o moov (faststart: logo após o ftyp;
+//      moov no fim: offset = fim do mdat, pelo tamanho do box).
+//   2. Percorre os filhos do moov pelos tamanhos dos headers
+//      (pula o trak de áudio, que vem primeiro e tem ~140 KB+
+//      de tabelas) e lê 2 KB do início de cada trak até achar
+//      o stsd de vídeo (avc1/hvc1/...): width/height do
+//      VisualSampleEntry. tkhd é fallback (nos arquivos antigos
+//      width/height do tkhd vêm zerados).
+// Custo medido: 2 requests, 6–8 KB por episódio; cache 24 h
+// por episodeId (probecache). Falha = null (cartão sem
+// qualidade), nunca derruba a stream.
+const PROBE_TIMEOUT_MS = 4000;
+
+function qualityFromDims(w, h) {
+  if (!w || !h) return null;
+  if (w >= 3840 || h >= 2160) return '2160p';
+  if (w >= 2560 || h >= 1440) return '1440p';
+  if (w >= 1920 || h >= 1040) return '1080p'; // 1920×1032 crop = 1080p
+  if (w >= 1280 || h >= 700) return '720p';
+  if (w >= 854 || h >= 460) return '480p';
+  if (w >= 640 || h >= 340) return '360p';
+  return '240p';
+}
+
+async function fetchRange(url, start, end) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': UA, Range: 'bytes=' + start + '-' + end },
+      signal: controller.signal,
+    });
+    if (res.status !== 206 && res.status !== 200) {
+      throw new Error('Homura probe HTTP ' + res.status);
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    const cr = res.headers.get('content-range') || '';
+    const total = cr.includes('/') ? Number(cr.split('/')[1]) : null;
+    return { buf, total: Number.isFinite(total) ? total : null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function boxAt(buf, off) {
+  if (off < 0 || off + 8 > buf.length) return null;
+  let size = buf.readUInt32BE(off);
+  const type = buf.toString('ascii', off + 4, off + 8);
+  let hdr = 8;
+  if (size === 1) { // largesize 64-bit
+    if (off + 16 > buf.length) return null;
+    size = Number(buf.readBigUInt64BE(off + 8));
+    hdr = 16;
+  } else if (size === 0) {
+    size = buf.length - off; // até o fim (só faz sentido no mdat final)
+  }
+  if (size < hdr) return null;
+  return { type, size, hdr, start: off };
+}
+
+// Dimensões do stsd de vídeo (ou tkhd) num chunk do início de um trak.
+function dimsInTrakChunk(buf) {
+  let i = -1;
+  while ((i = buf.indexOf('stsd', i + 1)) >= 0) {
+    const entryOff = i + 4 + 4 + 4; // type + version/flags + entry_count
+    if (entryOff + 40 > buf.length) continue;
+    const etype = buf.toString('ascii', entryOff + 4, entryOff + 8);
+    if (['avc1', 'hvc1', 'hev1', 'mp4v', 'av01', 'vp09'].includes(etype)) {
+      // VisualSampleEntry: width/height após reserved+dataref+
+      // pre_defined+reserved+pre_defined[3] (24 B do corpo).
+      const w = buf.readUInt16BE(entryOff + 32);
+      const h = buf.readUInt16BE(entryOff + 34);
+      if (w > 0 && h > 0) return { w, h };
+    }
+  }
+  i = -1;
+  while ((i = buf.indexOf('tkhd', i + 1)) >= 0) {
+    const start = i - 4;
+    if (start < 0) continue;
+    const size = buf.readUInt32BE(start);
+    if (size >= 32 && start + size <= buf.length) {
+      const w = buf.readUInt32BE(start + size - 8) / 65536;
+      const h = buf.readUInt32BE(start + size - 4) / 65536;
+      if (w > 0 && h > 0) return { w, h };
+    }
+  }
+  return null;
+}
+
+async function probeQuality(url, episodeId) {
+  const cacheKey = 'homura:' + episodeId;
+  const cached = probeCache.get(cacheKey);
+  if (cached) return cached;
+  try {
+    const head = await fetchRange(url, 0, 4095);
+    // Boxes de topo: ftyp, [free], moov (faststart) ou mdat (moov no fim).
+    let moovStart = null;
+    let off = 0;
+    while (off + 8 <= head.buf.length) {
+      const b = boxAt(head.buf, off);
+      if (!b) break;
+      if (b.type === 'moov') { moovStart = off; break; }
+      off += b.size;
+      if (off >= 4096) { moovStart = off; break; } // próximo box = moov
+    }
+    if (moovStart == null) return null;
+    let moovBuf = head.buf;
+    let moovBase = 0;
+    if (moovStart >= 4096) {
+      const end = head.total ? Math.min(head.total - 1, moovStart + 4095)
+        : moovStart + 4095;
+      const m = await fetchRange(url, moovStart, end);
+      moovBuf = m.buf;
+      moovBase = moovStart;
+      if (moovBuf.toString('ascii', 4, 8) !== 'moov') return null;
+    }
+    const moovBox = boxAt(moovBuf, moovStart - moovBase);
+    if (!moovBox) return null;
+    const moovEnd = moovStart + moovBox.size;
+    let childAbs = moovStart + moovBox.hdr;
+    let traks = 0;
+    for (let guard = 0; guard < 8 && childAbs < moovEnd; guard++) {
+      let chunk = moovBuf;
+      let chunkBase = moovBase;
+      const rel = childAbs - moovBase;
+      if (rel < 0 || rel + 2048 > moovBuf.length) {
+        const c = await fetchRange(url, childAbs, childAbs + 2047);
+        chunk = c.buf;
+        chunkBase = childAbs;
+      }
+      const b = boxAt(chunk, childAbs - chunkBase);
+      if (!b) break;
+      if (b.type === 'trak') {
+        traks++;
+        const dims = dimsInTrakChunk(chunk.subarray(childAbs - chunkBase));
+        const quality = dims && qualityFromDims(dims.w, dims.h);
+        if (quality) {
+          probeCache.set(cacheKey, quality);
+          return quality;
+        }
+        if (traks >= 3) break;
+      }
+      childAbs += b.size;
+    }
+    return null;
+  } catch (err) {
+    console.error('[homura] probe de qualidade falhou ep ' + episodeId +
+      ': ' + (err && err.message ? err.message : err));
+    return null;
+  }
+}
+
+// Candidatos ordenados p/ (temporada, info). kind: 0 exato,
+// 1 base sem marcador, 2 arco (base antes do ":").
+function candidates(index, season, info) {
+  const byId = new Map();
+  const queries = [...new Set([info.title, info.originalTitle]
+    .map(normalize).filter(Boolean))];
+  for (const q of queries) {
+    for (const [kind, map] of [[0, index.exact], [1, index.base], [2, index.arc]]) {
+      for (const entry of map.get(q) || []) {
+        const prev = byId.get(entry.id);
+        if (!prev || kind < prev.kind) byId.set(entry.id, { entry, kind });
+      }
+    }
+  }
+  const lang = info.originalLanguage || null;
+  const wantDorama = lang === 'ko' || lang === 'zh' || lang === 'th';
+  const pool = [];
+  const yearRejected = [];
+  for (const { entry, kind } of byId.values()) {
+    if (entry.movie) continue; // só série
+    const seasonMatch = entry.seasons.has(season);
+    // Marcador de outra temporada só passa em casamento exato
+    // (ex. "Lupin III" é título, não temporada 3).
+    if (entry.seasons.size && !seasonMatch && kind !== 0) continue;
+    if (info.year && entry.year) {
+      const diff = Math.abs(entry.year - info.year);
+      if (season === 1 && diff > 1) { yearRejected.push({ entry, kind, seasonMatch }); continue; }
+      if (season > 1 && entry.year < info.year - 1 && kind !== 0) continue;
+    }
+    pool.push({ entry, kind, seasonMatch });
+  }
+  // Ano rejeitou tudo (ex. ano do TMDB divergente): volta o pool
+  // exato/base em vez de retornar vazio.
+  const list = pool.length ? pool : yearRejected;
+  const genreScore = (e) => (wantDorama === e.isDorama ? 0 : 1);
+  const yearDiff = (e) => (info.year && e.year ? Math.abs(e.year - info.year) : 1);
+  list.sort((a, b) =>
+    ((b.seasonMatch ? 1 : 0) - (a.seasonMatch ? 1 : 0)) ||
+    (a.kind - b.kind) ||
+    (genreScore(a.entry) - genreScore(b.entry)) ||
+    (yearDiff(a.entry) - yearDiff(b.entry)) ||
+    ((b.entry.hasDubbed ? 1 : 0) - (a.entry.hasDubbed ? 1 : 0)) ||
+    (b.entry.views - a.entry.views));
+  if (season > 1 && !list.some((c) => c.seasonMatch) && list.length > 1) {
+    // Arco sem marcador: entradas por ano, temporada N ≈ N-ésima
+    // entrada (base é a 1ª). Primário rotaciona p/ frente; o
+    // resto fica como reserva se o episódio não existir nele.
+    const byYear = [...list].sort((a, b) =>
+      ((a.entry.year || 9999) - (b.entry.year || 9999)) || (a.kind - b.kind));
+    const primary = byYear[Math.min(season - 1, byYear.length - 1)];
+    return [primary, ...list.filter((c) => c !== primary)];
+  }
+  return list;
+}
+
+async function getStreams(tmdbId, mediaType, season, episode, info) {
+  if (mediaType !== 'tv' || !season || !episode) return [];
+  if (!info || (!info.title && !info.originalTitle)) return [];
+  const lang = info.originalLanguage || null;
+  if (lang && !GATE_LANGS.has(lang)) return []; // fora do nicho, sem rede
+
+  const index = await loadIndex();
+  const cands = candidates(index, season, info).slice(0, MAX_CANDIDATES);
+  if (!cands.length) return [];
+
+  const found = {}; // 'Dublado' | 'Legendado' -> { url, epId }
+  let lastError = null;
+  for (const { entry } of cands) {
+    if (found.Dublado && found.Legendado) break;
+    let eps;
+    try {
+      eps = await loadEpisodes(entry.id);
+    } catch (err) {
+      lastError = err;
+      continue;
+    }
+    const jobs = [];
+    if (!found.Dublado && eps.dubbed.has(episode)) {
+      jobs.push(['Dublado', eps.dubbed.get(episode)]);
+    }
+    if (!found.Legendado && eps.subbed.has(episode)) {
+      jobs.push(['Legendado', eps.subbed.get(episode)]);
+    }
+    if (!jobs.length) continue;
+    const settled = await Promise.allSettled(
+      jobs.map(([, epId]) => resolveStream(epId)));
+    settled.forEach((r, i) => {
+      if (r.status === 'fulfilled' && r.value) {
+        found[jobs[i][0]] = { url: r.value, epId: jobs[i][1] };
+      } else if (r.status === 'rejected') lastError = r.reason;
+    });
+  }
+  // Qualidade medida por episódio (v0.9.61): probe MP4 barato
+  // em paralelo, cache 24 h. Falha = sem quality (cartão limpo).
+  const titles = ['Dublado', 'Legendado'].filter((t) => found[t]);
+  const qualities = await Promise.all(
+    titles.map((t) => probeQuality(found[t].url, found[t].epId)));
+  const out = titles.map((title, i) => ({
+    title,
+    url: found[title].url,
+    ...(qualities[i] ? { quality: qualities[i] } : {}),
+  }));
+  if (!out.length && lastError) throw lastError; // transitório
+  return out;
+}
+
+module.exports = { getStreams };

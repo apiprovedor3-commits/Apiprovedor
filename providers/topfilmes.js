@@ -1,5 +1,217 @@
-/** topfilmes - gerado a partir de src/topfilmes/ — não edite manualmente. */
-var Le=Object.defineProperty,Ue=Object.defineProperties;var Pe=Object.getOwnPropertyDescriptors;var Y=Object.getOwnPropertySymbols;var Be=Object.prototype.hasOwnProperty,xe=Object.prototype.propertyIsEnumerable;var X=(e,r,n)=>r in e?Le(e,r,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[r]=n,A=(e,r)=>{for(var n in r||(r={}))Be.call(r,n)&&X(e,n,r[n]);if(Y)for(var n of Y(r))xe.call(r,n)&&X(e,n,r[n]);return e},S=(e,r)=>Ue(e,Pe(r));var g=(e,r,n)=>new Promise((t,o)=>{var i=c=>{try{a(n.next(c))}catch(u){o(u)}},s=c=>{try{a(n.throw(c))}catch(u){o(u)}},a=c=>c.done?t(c.value):Promise.resolve(c.value).then(i,s);a((n=n.apply(e,r)).next())});var Me=/[\u0300-\u036f]/g,He=/[^a-z0-9]+/g;function O(e){if(typeof e!="string")throw new Error(`normalizeText espera uma string, recebeu ${typeof e}`);return e.toLowerCase().normalize("NFD").replace(Me,"").replace(/&/g," e ").replace(He," ").trim()}var T="Desconhecida",$=Object.freeze({SD:480,HD:720,FHD:1080,QHD:1440,"4K":2160,"8K":4320}),H="4K",V="CAM",J=/^(\d{3,4})p$/,je=["144","240","360","480","540","576","720","1080","1440","2160","4320"],ke=/\bfull hd\b/g,Ce=[[["4k","uhd"],H],[["8k"],R($["8K"])],[["qhd"],R($.QHD)],[["fhd","fullhd"],R($.FHD)],[["cam","ts","hdcam","hdts","telesync"],V],[["hd"],R($.HD)],[["sd"],R($.SD)]],ve=/(?:^| )(?:cam|camrip|hdcam|hdts|ts|telesync)(?: |$)/,Ge=/(?:(?:\b|(?:mp4|mkv))(?:144|240|360|480|540|576|720|1080|1440|2160|4320)p|\b\d{3,4}p|\b(?:full\s*hd|hdcam|telesync|camrip|hdts|uhd|4k|8k|qhd|fhd|cam|hd|sd))\b/gi;function P(e){if(typeof e=="number"&&Number.isInteger(e)&&e>=100&&e<=9999)return R(e);if(typeof e=="string"){let r=Fe(Qe(O(e).replace(ke,"fullhd")));if(r)return r}throw new Error(`Qualidade n\xE3o reconhecida: ${M(e)} (esperado 3\u20134 d\xEDgitos, ex.: "1080p", ou 8K, 4K, UHD, QHD, FHD, HD, SD, CAM)`)}function B(e){if(e===H)return $["4K"];let r=typeof e=="string"&&e.match(J);return r?Number(r[1]):null}function Z(e){if(!Array.isArray(e))throw new Error(`texts deve ser lista (recebido: ${M(e)})`);for(let r of e)if(r!=null&&typeof r!="string")throw new Error(`texts deve conter texto, null ou undefined (recebido: ${M(r)})`);for(let r of e){if(r==null)continue;let n=ze(r);if(n)return n}return T}function ze(e){if(e.trim()==="")return null;if(ve.test(O(e)))return V;let r=qe(e);if(r)return P(r);try{return P(e)}catch(n){return null}}function qe(e){let r=[...e.matchAll(new RegExp(Ge.source,"gi"))];if(!r.length)return null;let n=r[r.length-1][0].replace(/^(?:mp4|mkv)/i,""),t=/(\d{3,4}p)$/i.exec(n);return t?t[1]:n}function R(e){return e===$["4K"]?H:`${e}p`}function Fe(e){let r=e.map(t=>t.match(J)).find(Boolean);if(r)return R(Number(r[1]));let n=e.find(t=>je.includes(t));return n?R(Number(n)):Ke(e,Ce)}function Ke(e,r){let n=r.find(([t])=>t.some(o=>e.includes(o)));return n?n[1]:null}function Qe(e){return e===""?[]:e.split(" ")}function M(e){return typeof e=="string"?`"${e}"`:String(e)}var f=Object.freeze({DUBBED:"Dublado",DUBBED_NON_PT_BR:"Dublado (N\xE3o PT-BR?)",SUBTITLED:"Legendado",SUBTITLED_NON_PT_BR:"Legendado (N\xE3o PT-BR?)",NON_PT_BR:"Gringo",UNKNOWN:"Idioma Desconhecido"}),j=Object.freeze(Object.values(f)),vn=f.UNKNOWN,We=[["dublado",f.DUBBED],["dublado nao pt br",f.DUBBED_NON_PT_BR],["por",f.DUBBED_NON_PT_BR],["portugues dialeto desconhecido",f.DUBBED_NON_PT_BR],["legendado",f.SUBTITLED],["legendado nao pt br",f.SUBTITLED_NON_PT_BR],["legendado dialeto desconhecido",f.SUBTITLED_NON_PT_BR],["nao pt br",f.NON_PT_BR],["gringo",f.NON_PT_BR],["idioma desconhecido",f.UNKNOWN]],Ye=/\b(?:ingles|english|espanhol|espanol|spanish|latino|castellano|castelhano|japones|japanese|frances|francais|french|alemao|deutsch|german|italiano|italian|coreano|korean|russo|russian|mandarim|chines|chinese|turco|turca|turkce|turkish|arabe|arabic|hindi|tailandes|thai|vietnamita|vietnamese|polones|polaco|polski|polish|holandes|nederlands|dutch|sueco|sueca|svenska|swedish|dinamarques|dansk|danish|noruegues|norsk|norwegian|finlandes|suomi|finnish|grego|grega|greek|hebraico|hebrew|tcheco|checo|czech|hungaro|hungarian|romeno|romanian|ucraniano|ukrainian|persa|persian|indonesio|indonesian|malaio|malay|filipino|bengali|tamil|telugu|urdu|swahili)\b/,Xe=/\b(?:ptbr|pt br|pob|brazil|brasil|brazilian|brasileiro|brasileira|br)\b/,Ve=/\b(?:ptpt|pt pt|portugal|european|europeu|europeia)\b/,Je=/\b(?:portugues|portuguese)\b/,Ze=/\b(?:dual|tri)\s+audio\b/;function er(e){if(typeof e!="string")return null;let r=e.trim();if(r==="")return null;let n=O(r);if(n==="")return null;let t=We.find(([Ie])=>n===Ie);if(t){if(t[1]===f.DUBBED)return{audio:"pt_br"};if(t[1]===f.DUBBED_NON_PT_BR)return{audio:"non_pt_br"};if(t[1]===f.SUBTITLED)return{sub:"pt_br"};if(t[1]===f.SUBTITLED_NON_PT_BR)return{sub:"non_pt_br"};if(t[1]===f.NON_PT_BR)return{foreign:!0};if(t[1]===f.UNKNOWN)return{unknown:!0}}let o=n.replace(/\b(?:brrip|bdrip|br rip|bd rip)\b/g," ").replace(/\b(dual|tri)\s+audio(?=(?:hdr|mkv|mp4|web|bluray|dublado|legendado)\b)/g,"$1 audio ").replace(/\bdublada\b/g,"dublado").replace(/\blegendada\b/g,"legendado").trim(),i=Je.test(o),s=Xe.test(o),a=Ve.test(o),c=Ye.test(o),u=Ze.test(o),l=/\b(?:dublado|dublados|dubladas|dubbed|nacional)\b/.test(o),p=l||/\b(?:dub|dublagem|dublagens)\b/.test(o)||u||/\baudio\b/.test(o)&&(s||a||i),_=/\b(?:leg|legendado|legendados|legendadas|legendagem|legendagens|legenda|legendas|sub|subbed|subtitled|subtitles?|softsub)\b/.test(o),m={};return p&&(a||i&&!s||u&&!s&&!l?m.audio="non_pt_br":m.audio="pt_br"),_&&(c&&!i&&!s&&!a?m.foreign=!0:a||i&&!s?m.sub="non_pt_br":m.sub="pt_br"),!p&&!_&&(i?a?m.audio="non_pt_br":s?m.audio="pt_br":m.audio="non_pt_br":c&&(m.foreign=!0)),Object.keys(m).length>0?m:null}function ee({codes:e,texts:r=[]}={}){if(e!==void 0&&!Array.isArray(e))throw new Error("codes deve ser lista");if(!Array.isArray(r))throw new Error("texts deve ser lista");let n=[],t=[],o=!1;for(let i of r){if(typeof i!="string")continue;let s=er(i);s&&(s.audio&&n.push(s.audio),s.sub&&t.push(s.sub),s.foreign&&(o=!0))}if(n.length>0){let i=n.includes("pt_br"),s=n.includes("non_pt_br");return s||i&&s?f.DUBBED_NON_PT_BR:f.DUBBED}if(t.length>0){let i=t.includes("pt_br"),s=t.includes("non_pt_br");return s||i&&s?f.SUBTITLED_NON_PT_BR:f.SUBTITLED}return o?f.NON_PT_BR:f.UNKNOWN}var D=Object.freeze({AUTO:"auto",GDRIVE:"gdrive",PRISM:"prism"}),x=Object.values(D).filter(e=>e!==D.AUTO),E=Object.freeze({FILE:40,FOLDER:40,TITLE:40,MESSAGE:60,CATALOG:24,PROVIDER:24,GROUP:24,RELEASE_GROUP:24,SOURCE:24,ENCODE:24,AGE:24,ITEM:24}),rr=/^(?:magnet:|torrent:\/\/)/i,nr=/^https?:\/\//i,tr=[[$["4K"],"\u{1F525}4K UHD"],[$.QHD,"\u2728 QHD"],[$.FHD,"\u{1F680} FHD"],[$.HD,"\u{1F4BF} HD"],[0,"\u{1F4A9} Baixa qualidade"]],v={addon:b,title:b,year:I,season:I,episode:I,filename:b,folderName:b,folderSize:b,source:b,encode:b,visualTags:C,audioTags:C,audioChannels:C,releaseGroup:b,bitrate:gr,duration:I,age:b,message:b},or={[D.GDRIVE]:{header:ur,lines:fr},[D.PRISM]:{header:pr,lines:lr}},k=null,ir=Math.random;function se(e,r){if(!ie(e))throw new Error(`stream deve ser objeto (recebido: ${N(e)})`);if(!ie(r))throw new Error(`stream.format deve ser objeto (recebido: ${N(r)})`);let n=["template"].concat(Object.keys(v));for(let o of Object.keys(r))if(!n.includes(o))throw new Error(`stream.format: campo desconhecido "${o}" (aceitos: ${n.join(", ")})`);let t=sr(r.template);if(r.addon===void 0)throw new Error("stream.format.addon \xE9 obrigat\xF3rio (nome do provedor exibido)");return cr(or[t],ar(e,r))}function y(e,r){if(e==null||e==="")return e;let n=Array.from(e);return n.length<=r?e:`${n.slice(0,r-1).join("")}\u2026`}function re(e,r){if(e==null||e==="")return e;let n=Array.from(e);if(n.length<=r)return e;let t=Math.ceil((r-1)/2),o=r-1-t,i=n.slice(0,t).join(""),s=o>0?n.slice(-o).join(""):"";return`${i}\u2026${s}`}function sr(e){if(ne(e,"stream.format.template",Object.values(D)),e!==D.AUTO)return e;if(typeof NUVIO_FORMATTER=="string")return ne(NUVIO_FORMATTER,"NUVIO_FORMATTER (constante de build)",x);if(k===null){let r=Math.floor(ir()*x.length);k=x[Math.min(Math.max(r,0),x.length-1)]}return k}function ne(e,r,n){if(!n.includes(e))throw new Error(`${r} desconhecido: ${N(e)} (aceitos: ${n.join(", ")})`);return e}function ar(e,r){let n={};for(let t of Object.keys(v))r[t]!==void 0&&(n[t]=v[t](r[t],`stream.format.${t}`));if(n.delivery=hr(e.url),n.quality=b(e.quality,"stream.quality"),e.language===void 0||!j.includes(e.language))throw new Error(`stream.language inv\xE1lido: ${N(e.language)} (aceitos: ${j.join(", ")})`);n.language=e.language;for(let t of["size","provider"])e[t]!==void 0&&(n[t]=b(e[t],`stream.${t}`));return e.seeders!==void 0&&(n.seeders=I(e.seeders,"stream.seeders")),e.peers!==void 0&&(n.peers=I(e.peers,"stream.peers")),n}function cr(e,r){let n=e.header(r),t=oe(e.lines(S(A({},r),{size:void 0,forName:!0})));return{name:t?`${n}
-${t}`:n,title:oe(e.lines(r))}}function ur(e){return`${e.addon} ${e.quality}`}function fr(e){return[[d("\u{1F3A5}",y(e.source,E.SOURCE)),d("\u{1F39E}\uFE0F",y(e.encode,E.ENCODE)),d("\u{1F4FA}",L(e.visualTags," | ")),d("\u{1F3F7}\uFE0F",y(e.releaseGroup,E.GROUP))],[d("\u{1F3A7}",L(e.audioTags," | ")),d("\u{1F50A}",L(e.audioChannels," | "))],[ae(e)],[ue(e),fe(e),e.bitrate===void 0?null:`(${le(e.bitrate)})`,d("\u23F1\uFE0F",de(e.duration)),ce(e,"\u{1F465}"),d("\u{1F4C5}",y(e.age,E.AGE)),d("\u{1F50D}",y(e.provider,E.CATALOG))],[dr(e)],[d("\u2139\uFE0F",y(e.message,E.MESSAGE))]]}function lr(e){return[e.title===void 0?[]:[`\u{1F3AC} ${y(e.title,E.TITLE)}`,e.year===void 0?null:`(${e.year})`,mr(e)],[d("\u{1F3A5}",y(e.source,E.SOURCE)),d("\u{1F4FA}",L(e.visualTags," | ")),d("\u{1F39E}\uFE0F",y(e.encode,E.ENCODE)),d("\u23F1\uFE0F",de(e.duration))],[d("\u{1F3A7}",L(e.audioTags," | ")),d("\u{1F50A}",L(e.audioChannels," | "))],[ae(e)],[ue(e),fe(e),d("\u{1F4CA}",e.bitrate===void 0?void 0:le(e.bitrate)),ce(e,"\u{1F331}")],[d("\u{1F3F7}\uFE0F",y(e.releaseGroup,E.GROUP)),d("\u{1F4E1}",y(e.provider,E.CATALOG))],[e.forName?null:`\u{1F50D}${e.addon}`],[d("\u2139\uFE0F",y(e.message,E.MESSAGE))]]}function ae(e){return`\u{1F5E3}\uFE0F ${e.language}`}function ce(e,r){if(e.delivery!=="P2P")return null;let n=e.seeders!==void 0?e.seeders:"?",t=e.peers!==void 0?e.peers:"?";return`${r} ${n}/${t}`}function dr(e){if(e.filename===void 0)return null;let r=re(e.filename,E.FILE);return e.forName||e.folderName===void 0?`\u{1F4C1} ${r}`:`\u{1F4C1} ${re(e.folderName,E.FOLDER)}/${r}`}function pr(e){let{quality:r}=e;if(r===T)return`\u2753 ${T}`;if(r==="CAM")return"\u{1F4A9} CAM";let n=B(r);if(n===null)throw new Error(`stream.quality fora do formato normalizado (recebido: "${r}"; esperado "<n>p", "4K", "CAM" ou "${T}")`);let t=tr.find(([o])=>n>=o)[1];return t.includes(r)?t:`${t} ${r}`}function ue(e){return e.delivery==="P2P"?"\u{1F9F2} P2P":"\u{1F310} HTTP"}function fe(e){return e.size===void 0?e.forName&&e.folderSize!==void 0?`\u{1F4E6} pacote ${e.folderSize}`:null:e.folderSize===void 0?`\u{1F4E6} ${e.size}`:`\u{1F4E6} ${e.size} / ${e.folderSize}`}function mr(e){if(e.season===void 0)return null;let r=`T${te(e.season)}`;return e.episode===void 0?r:`${r}E${te(e.episode)}`}function le(e){return e>=1e6?`${(e/1e6).toFixed(1)} Mbps`:`${Math.round(e/1e3)} Kbps`}function de(e){if(!e)return;let r=Math.floor(e/3600),n=Math.floor(e%3600/60),t=e%60;return r>0?`${r}h:${n}m:${t}s`:`${n}m:${t}s`}function te(e){return e<10?`0${e}`:String(e)}function d(e,r){return r==null||r===""?null:`${e} ${r}`}function L(e,r){if(!e||e.length===0)return;let n=3,o=e.slice(0,n).map(i=>y(i,E.ITEM)).join(r);return e.length>n?`${o} +${e.length-n}`:o}function oe(e){return e.map(r=>r.filter(Boolean).join(" ").trim()).filter(r=>r!=="").join(`
-`)}function b(e,r){if(typeof e!="string"||e.trim()==="")throw new Error(`${r} deve ser texto n\xE3o vazio (recebido: ${N(e)})`);return e.trim()}function hr(e){if(e===void 0)throw new Error("stream.url \xE9 obrigat\xF3rio (dela sai o tipo de entrega P2P ou HTTP)");let r=b(e,"stream.url");if(rr.test(r))return"P2P";if(nr.test(r))return"HTTP";throw new Error(`stream.url deve ser http(s), magnet ou torrent:// (recebido: ${N(r)})`)}function C(e,r){if(!Array.isArray(e))throw new Error(`${r} deve ser lista de textos (recebido: ${N(e)})`);return e.map((n,t)=>b(n,`${r}[${t}]`))}function I(e,r){if(!Number.isInteger(e)||e<0)throw new Error(`${r} deve ser inteiro maior ou igual a zero (recebido: ${N(e)})`);return e}function gr(e,r){if(typeof e!="number"||!Number.isFinite(e)||e<=0)throw new Error(`${r} deve ser n\xFAmero maior que zero (recebido: ${N(e)})`);return e}function ie(e){return e!==null&&typeof e=="object"&&!Array.isArray(e)}function N(e){return typeof e=="string"?`"${e}"`:Array.isArray(e)?`[${e.map(N).join(", ")}]`:String(e)}var Er="CAM",wr=0,br=-1,yr=["http:","https:"],$r=/^magnet:/i,Tr=/^magnet:\?(?:[^&]*&)*?xt=urn:btih:([^&]*)/i,_r=/^[0-9a-f]{40}$/i,Nr=/^torrent:\/\//i,Ar=/^torrent:\/\/([^/?#]+)\/([^/?#]+)$/i,Or=/^[a-z2-7]{32}$/i,Rr=["url","format"],Dr=["quality","qualityHints","language","languageHints"],pe={size:h,headers:ye,subtitles:jr,infoHash:q,provider:h,type:h,seeders:ge,peers:ge,behaviorHints:Cr},Sr=["url","language"],me={name:h,headers:ye},he={audioDelayMs:vr,audioDelayLanguage:h};function Ee(e){if(!U(e))throw new Error(`stream deve ser objeto com os campos do stream (recebido: ${w(e)})`);if(e.name!==void 0||e.title!==void 0)throw new Error("stream.name e stream.title v\xEAm do formatador quando h\xE1 stream.format: n\xE3o os informe");if(z(e,Rr.concat(Object.keys(pe),Dr),"stream"),e.format===void 0)throw new Error("stream.format \xE9 obrigat\xF3rio");if(!U(e.format))throw new Error(`stream.format deve ser objeto (recebido: ${w(e.format)})`);let r=h(e.url,"stream.url"),n=$r.test(r),t=Nr.test(r),o=e.quality===void 0?Z(Pr(e,r)):e.quality===T?T:P(e.quality),i=e.languageHints===void 0?[]:Mr(e.languageHints,"stream.languageHints"),s={url:n||t?r:be(r,"stream.url"),name:"",title:"",quality:o};G(e,s,pe,"stream"),s.language=Hr(e,i),n&&Ir(s),t&&Lr(s);let a=se(s,e.format);return s.name=a.name,s.title=a.title,s}function we(e){if(!Array.isArray(e))throw new Error(`streams deve ser array (recebido: ${w(e)})`);return e.map((r,n)=>({stream:r,index:n,rank:Ur(r,`streams[${n}]`)})).sort((r,n)=>n.rank-r.rank||r.index-n.index).map(r=>r.stream)}function Ir(e){if(e.headers!==void 0)throw new Error("stream.headers n\xE3o se aplica a magnet: n\xE3o h\xE1 requisi\xE7\xE3o HTTP para receb\xEA-los");let r=e.url.match(Tr);if(!r)throw new Error(`stream.url magnet sem o par\xE2metro "xt=urn:btih:<hash>" (recebido: "${e.url}")`);let n=q(r[1],"hash do magnet em stream.url");if(e.infoHash!==void 0&&e.infoHash!==n)throw new Error(`stream.infoHash "${e.infoHash}" diverge do hash do magnet "${n}"`);e.infoHash=n}function Lr(e){if(e.headers!==void 0)throw new Error("stream.headers n\xE3o se aplica a torrent://: n\xE3o h\xE1 requisi\xE7\xE3o HTTP para receb\xEA-los");let r=e.url.match(Ar);if(!r||!/^\d+$/.test(r[2]))throw new Error(`stream.url torrent fora do formato "torrent://<hash>/<\xEDndice>" (recebido: "${e.url}")`);let n=q(r[1],"hash de stream.url torrent://");if(e.infoHash!==void 0&&e.infoHash!==n)throw new Error(`stream.infoHash "${e.infoHash}" diverge do hash de stream.url "${n}"`);e.url=`torrent://${n}/${Number(r[2])}`,e.infoHash=n}function Ur(e,r){if(!U(e))throw new Error(`${r} deve ser objeto (recebido: ${w(e)})`);let{quality:n}=e;if(n===Er)return wr;if(n===T)return br;let t=B(n);if(t===null)throw new Error(`${r}.quality fora do formato normalizado (recebido: ${w(n)}; esperado "<n>p", "4K", "CAM" ou "${T}")`);return t}function Pr(e,r){let n=e.qualityHints===void 0?[]:Br(e.qualityHints,"stream.qualityHints"),{format:t}=e,o=t.filename===void 0?void 0:h(t.filename,"stream.format.filename"),i=t.folderName===void 0?void 0:h(t.folderName,"stream.format.folderName");return n.concat(o,i,r)}function Br(e,r){if(!Array.isArray(e))throw new Error(`${r} deve ser array (recebido: ${w(e)})`);return e.map((n,t)=>{if(n==null||typeof n=="string")return n;throw new Error(`${r}[${t}] deve ser texto, null ou undefined (recebido: ${w(n)})`)})}function G(e,r,n,t){for(let o of Object.keys(n))e[o]!==void 0&&(r[o]=n[o](e[o],`${t}.${o}`));return r}function z(e,r,n){for(let t of Object.keys(e))if(!r.includes(t))throw new Error(`${n}: campo desconhecido "${t}" (aceitos: ${r.join(", ")})`)}function h(e,r){if(e===void 0)throw new Error(`${r} \xE9 obrigat\xF3rio`);if(typeof e!="string"||e.trim()==="")throw new Error(`${r} deve ser texto n\xE3o vazio (recebido: ${w(e)})`);return e.trim()}function be(e,r){let n=h(e,r),t;try{t=new URL(n).protocol}catch(o){throw new Error(`${r} n\xE3o \xE9 URL v\xE1lida: "${n}" (${o.message})`,{cause:o})}if(!yr.includes(t))throw new Error(`${r} deve ser URL http(s) (recebido: "${n}")`);return n}var xr=new Set(Object.values(f));function Mr(e,r){if(!Array.isArray(e))throw new Error(`${r} deve ser array (recebido: ${w(e)})`);return e.map((n,t)=>h(n,`${r}[${t}]`))}function Hr(e,r){if(e.language!==void 0){let i=h(e.language,"stream.language");if(xr.has(i)){if(i!==f.UNKNOWN)return i}else console.warn(`[${e.format.addon}] Idioma n\xE3o reconhecido: "${i}"; descartado, seguindo a descoberta local`)}let{format:n}=e,t=n.filename===void 0?void 0:h(n.filename,"stream.format.filename"),o=n.folderName===void 0?void 0:h(n.folderName,"stream.format.folderName");return ee({texts:[t,o,...r]})}function q(e,r){let n=h(e,r);if(_r.test(n))return n.toLowerCase();throw Or.test(n)?new Error(`${r} est\xE1 em base32 ("${n}"): o provedor deve convert\xEA-lo para hexadecimal de 40 caracteres; o app falha ao iniciar o P2P com base32`):new Error(`${r} deve ser hexadecimal de 40 caracteres (recebido: "${n}")`)}function ye(e,r){if(!U(e))throw new Error(`${r} deve ser objeto (recebido: ${w(e)})`);let n={};for(let t of Object.keys(e))n[t]=h(e[t],`${r}.${t}`);return n}function jr(e,r){if(!Array.isArray(e))throw new Error(`${r} deve ser array (recebido: ${w(e)})`);return e.map((n,t)=>kr(n,`${r}[${t}]`))}function kr(e,r){if(!U(e))throw new Error(`${r} deve ser objeto (recebido: ${w(e)})`);z(e,Sr.concat(Object.keys(me)),r);let n={url:be(e.url,`${r}.url`),language:h(e.language,`${r}.language`)};return G(e,n,me,r)}function Cr(e,r){if(!U(e))throw new Error(`${r} deve ser objeto (recebido: ${w(e)})`);return z(e,Object.keys(he),r),G(e,{},he,r)}function ge(e,r){if(!Number.isInteger(e)||e<0)throw new Error(`${r} deve ser inteiro maior ou igual a zero (recebido: ${w(e)})`);return e}function vr(e,r){if(typeof e!="number"||!Number.isFinite(e))throw new Error(`${r} deve ser n\xFAmero (recebido: ${w(e)})`);return e}function U(e){return e!==null&&typeof e=="object"&&!Array.isArray(e)}function w(e){return typeof e=="string"?`"${e}"`:String(e)}var Gr="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",zr="pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",F=Object.freeze({"User-Agent":Gr,"Accept-Language":zr}),qr="application/json",Fr="application/x-www-form-urlencoded; charset=UTF-8",Kr=["GET","POST"],$e=Object.freeze({page:Object.freeze(S(A({},F),{Accept:"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"})),api:Object.freeze(S(A({},F),{Accept:"application/json, text/plain, */*","X-Requested-With":"XMLHttpRequest"})),player:Object.freeze(S(A({},F),{Accept:"*/*"}))});function K(e,r){return g(this,null,function*(){return(yield Ne(e,r)).text()})}function _e(e,r){return g(this,null,function*(){let n=yield Ne(e,r);if(typeof n.url!="string"||n.url==="")throw new Error(`Resposta sem URL final (response.url) em ${e}`);return{url:n.url,text:yield n.text()}})}function Ne(n){return g(this,arguments,function*(e,r={}){let t=r.method===void 0?"GET":r.method,o=r.profile===void 0?"page":r.profile,i=r.json!==void 0,s=r.form!==void 0;if(!Kr.includes(t))throw new Error(`method inv\xE1lido: "${t}" (esperado "GET" ou "POST")`);if(!Object.prototype.hasOwnProperty.call($e,o))throw new Error(`profile inv\xE1lido: "${o}" (esperado "page", "api" ou "player")`);if(i&&s)throw new Error("Use json ou form, n\xE3o os dois na mesma requisi\xE7\xE3o");if((i||s)&&t==="GET")throw new Error('json e form exigem method "POST"');let a=A(A({},$e[o]),r.headers),c={method:t,headers:a};i&&(c.body=JSON.stringify(r.json),Te(a,qr)),s&&(c.body=new URLSearchParams(r.form).toString(),Te(a,Fr));let u=yield fetch(e,c);if(!u.ok)throw new Error(`HTTP ${u.status} em ${e}`);return u})}function Te(e,r){Object.keys(e).some(t=>t.toLowerCase()==="content-type")||(e["Content-Type"]=r)}var Qr=.85,Wr=1,Yr=/^\d{4}$/;function Xr(e,r){if(typeof e!="string"||typeof r!="string")throw new Error(`titleSimilarity espera duas strings, recebeu ${typeof e} e ${typeof r}`);let n=e.trim().toLowerCase();if(n!==""&&n===r.trim().toLowerCase())return 1;let t=O(e),o=O(r);return t===""||o===""?0:t===o?1:Vr(t.split(" ").join(""),o.split(" ").join(""))}function Q(e,r,n={}){let{minScore:t=Qr,yearTolerance:o=Wr}=n;if(typeof t!="number"||!(t>=0&&t<=1))throw new Error(`minScore inv\xE1lido: "${t}" (esperado n\xFAmero entre 0 e 1)`);if(!Number.isInteger(o)||o<0)throw new Error(`yearTolerance inv\xE1lido: "${o}" (esperado inteiro maior ou igual a 0)`);if(!Array.isArray(e))throw new Error(`candidates inv\xE1lido: esperado array, recebeu ${typeof e}`);let i=Jr(r),s=Zr(r.year),a=null;return e.forEach((c,u)=>{let l=en(c,u);if(l!==null&&s!==null&&Math.abs(l-s)>o)return;let p=Math.max(...i.map(m=>Xr(c.title,m)));if(p<t)return;let _=l!==null&&l===s;(a===null||p>a.score||p===a.score&&_&&!a.exactYear)&&(a={candidate:c,score:p,exactYear:_})}),a===null?null:{candidate:a.candidate,score:a.score}}function Vr(e,r){if(e.length<2||r.length<2)return e===r?1:0;let n=new Map;for(let i of Ae(e))n.set(i,(n.get(i)||0)+1);let t=0,o=Ae(r);for(let i of o){let s=n.get(i)||0;s>0&&(n.set(i,s-1),t+=1)}return 2*t/(e.length-1+o.length)}function Ae(e){let r=[];for(let n=0;n<e.length-1;n+=1)r.push(e.slice(n,n+2));return r}function Jr(e){if(typeof e!="object"||e===null||typeof e.title!="string")throw new Error("media inv\xE1lido: esperado objeto com title string");let{title:r,originalTitle:n,alternativeTitles:t}=e;if(n!==void 0&&typeof n!="string")throw new Error(`media.originalTitle inv\xE1lido: esperado string, recebeu ${typeof n}`);if(t!==void 0&&!(Array.isArray(t)&&t.every(o=>typeof o=="string")))throw new Error("media.alternativeTitles inv\xE1lido: esperado array de strings");return[r].concat(n===void 0?[]:[n],t||[])}function Zr(e){if(e==null)return null;if(!Number.isInteger(e))throw new Error(`media.year inv\xE1lido: "${e}" (esperado inteiro ou null)`);return e}function en(e,r){if(typeof e!="object"||e===null||typeof e.title!="string")throw new Error(`candidates[${r}] inv\xE1lido: esperado objeto com title string`);let{year:n}=e;if(n==null)return null;if(Number.isInteger(n))return n;if(typeof n=="string"&&Yr.test(n))return Number(n);throw new Error(`candidates[${r}].year inv\xE1lido: "${n}" (esperado inteiro, string de 4 d\xEDgitos ou null)`)}var rn="https://api.themoviedb.org/3",nn="pt-BR";var tn=["ko","zh","cn","ja","th"];function Oe(e){return g(this,null,function*(){let r=String(e.tmdbId).trim(),{mediaType:n}=e;if(!/^\d+$/.test(r))throw new Error(`tmdbId inv\xE1lido: "${e.tmdbId}" (esperado ID num\xE9rico do TMDB)`);if(n!=="movie"&&n!=="tv")throw new Error(`mediaType inv\xE1lido: "${n}" (esperado "movie" ou "tv")`);let t=`${rn}/${n}/${r}?api_key=${encodeURIComponent(on())}&language=${nn}&append_to_response=external_ids,alternative_titles`,o=yield fetch(t);if(!o.ok)throw new Error(`TMDB respondeu HTTP ${o.status} para ${n} ${r}`);return sn(yield o.json(),r,n)})}function on(){let e=globalThis.TMDB_API_KEY;if(typeof e!="string"||e.trim()==="")throw new Error("TMDB_API_KEY indispon\xEDvel: o app n\xE3o forneceu a chave do TMDB ao plugin");return e.trim()}function sn(e,r,n){let t=n==="movie",o=t?e.title:e.name,i=t?e.original_title:e.original_name,s=t?e.release_date:e.first_air_date,a=e.alternative_titles&&(t?e.alternative_titles.titles:e.alternative_titles.results),c=`${n} ${r}`;if(!o||!i)throw new Error(`TMDB n\xE3o retornou t\xEDtulo para ${c}`);if(!e.external_ids)throw new Error(`TMDB n\xE3o retornou external_ids para ${c}`);if(!Array.isArray(a))throw new Error(`TMDB n\xE3o retornou alternative_titles para ${c}`);let u=(e.genres||[]).map(p=>p.id),l=e.original_language;return{tmdbId:r,mediaType:n,kind:ln(n,l,u),title:o,originalTitle:i,year:s?Number(s.slice(0,4)):null,imdbId:e.external_ids.imdb_id||null,alternativeTitles:fn(a,o),romajiTitles:an(a),seasons:t?[]:cn(e.seasons),originalLanguage:l,originCountries:e.origin_country||[],genreIds:u}}function an(e){let r=[],n=new Set;for(let t of e){if(!t||typeof t!="object")continue;let o=typeof t.type=="string"?t.type:"";if(!/romaji|romanized/i.test(o))continue;let i=typeof t.title=="string"?t.title.trim():"";if(i==="")continue;let s=/season\s+(\d+)/i.exec(o),a=s?Number(s[1]):null,c=`${i.toLowerCase()}\0${a===null?"":a}`;n.has(c)||(n.add(c),r.push({title:i,season:a}))}return r}function cn(e){return Array.isArray(e)?e.map(r=>{let{season_number:n,episode_count:t,name:o,air_date:i}=r;if(!Number.isInteger(n)||!Number.isInteger(t))throw new Error("TMDB retornou temporada sem n\xFAmero ou contagem de epis\xF3dios");return{number:n,episodeCount:t,name:typeof o=="string"?o:"",airDate:typeof i=="string"&&i!==""?i:null,year:un(i)}}):[]}function un(e){return typeof e!="string"||!/^\d{4}/.test(e)?null:Number(e.slice(0,4))}function fn(e,r){let n=e.filter(t=>t.iso_3166_1==="BR").map(t=>t.title);return[...new Set(n)].filter(t=>t!==r)}function ln(e,r,n){let t=n.includes(16);return t&&r==="ja"?"anime":e==="movie"?"movie":!t&&tn.includes(r)?"dorama":"series"}var Re="https://topfilmes.biz",dn="topfilmes.biz",pn="MediaFire",mn="mp4",hn=2,gn=/^\d{4}$/,En=/^\d{3,4}$/;function De(e,r){return g(this,null,function*(){let n=yield Oe(e),t=wn(n);for(let o of t){let i=yn(yield bn(o)),s=yield $n(i,n);if(s!==null)return On(s.detail,s.year,n,r)}return[]})}function wn(e){let r=[e.title,e.originalTitle].concat(e.alternativeTitles.slice(0,hn)),n=new Set,t=[];for(let o of r){let i=typeof o=="string"?o.trim():"",s=i.toLowerCase();i===""||n.has(s)||(n.add(s),t.push(i))}return t}function bn(e){let r=new URLSearchParams({q:e});return K(`${Re}/busca?${r}`,{profile:"page"})}function yn(e){let n=W(e)(".filmes");if(!n.length)throw new Error("Busca sem o cont\xEAiner .filmes");let t=n.find(".filme");if(!t.length){let i=n.text().replace(/\s+/g," ").trim();if(/nenhum resultado encontrado/i.test(i))return[];throw new Error("Busca sem cart\xF5es .filme e sem mensagem de aus\xEAncia")}let o=[];for(let i=0;i<t.length;i+=1){let s=t.eq(i),a=s.find("a").eq(0).attr("href");if(typeof a!="string"||a.trim()==="")throw new Error(`Cart\xE3o ${i+1} da busca sem link`);let c=s.find(".title").text().trim();if(c==="")throw new Error(`Cart\xE3o ${i+1} da busca sem t\xEDtulo`);o.push({title:c,year:Bn(s.find(".year").text()),url:new URL(a,Re).href})}return o}function $n(e,r){return g(this,null,function*(){let n=e.slice();for(;n.length>0;){let t=Q(n,r);if(t===null)return null;n.splice(n.indexOf(t.candidate),1);let o=yield Tn(t.candidate.url);if(Q([{title:o.title,year:o.year}],r)===null)continue;let s=o.year===null?t.candidate.year:o.year;return{detail:o,year:s}}return null})}function Tn(e){return g(this,null,function*(){let r=yield _e(e,{profile:"page"}),n=W(r.text),t=n(".infos h2").eq(0).text().trim();if(t==="")throw new Error(`Ficha ${e} sem t\xEDtulo em .infos h2`);if(!n(".links").length)throw new Error(`Ficha ${e} sem o cont\xEAiner .links`);return{title:t,year:_n(n),players:Nn(n,r.url)}})}function _n(e){let r=e(".info");for(let n=0;n<r.length;n+=1){let t=r.eq(n).text().trim();if(gn.test(t))return Number(t)}return null}function Nn(e,r){let n=[[".links_dub a","Dublado"],[".links_leg a","Legendado"]],t=new Set,o=[];for(let[i,s]of n){let a=e(i);for(let c=0;c<a.length;c+=1){let u=a.eq(c).attr("href");if(typeof u!="string"||u.trim()==="")throw new Error(`Link de player em ${i} sem href na ficha`);let l=An(u,r);l===null||t.has(l)||(t.add(l),o.push({url:l,language:s}))}}return o}function An(e,r){let n;try{n=new URL(e,r)}catch(t){throw new Error("Link de player com endere\xE7o inv\xE1lido na ficha",{cause:t})}return n.protocol!=="http:"&&n.protocol!=="https:"||n.hostname!==dn||!n.pathname.startsWith("/player/")?null:n.href}function On(e,r,n,t){return g(this,null,function*(){if(e.players.length===0)return[];let o=[],i=[],s=new Set;for(let a=0;a<e.players.length;a+=1){let c=e.players[a],u=`Op\xE7\xE3o ${a+1} (${c.language})`;try{let l=yield Dn(c,a+1,r,n,t);for(let p of l){let _=`${p.url}
-${p.quality}`;s.has(_)||(s.add(_),o.push(p))}}catch(l){i.push(`${u}: ${l.message}`),console.warn(`[${t}] ${u} descartada: ${l.message}`)}}if(o.length===0&&i.length>0)throw new Error(`Nenhuma op\xE7\xE3o produziu stream: ${i.join("; ")}`);return o})}function Rn(e,r){return g(this,null,function*(){try{return yield K(e.url,{profile:"page"})}catch(n){let t=/^HTTP (\d+)/.exec(n.message),o=t===null?"falha na requisi\xE7\xE3o":`HTTP ${t[1]}`;throw new Error(`Player ${r}: ${o}`,{cause:n})}})}function Dn(e,r,n,t,o){return g(this,null,function*(){let i=yield Rn(e,r),a=W(i)("video source");if(!a.length)throw new Error(`Player ${r} sem <source>`);let c=[];for(let u=0;u<a.length;u+=1){let l=a.eq(u),p=l.attr("src");if(typeof p!="string"||p.trim()==="")throw new Error(`Source ${u+1} do player ${r} sem src`);let _=Sn(p,e.url,u+1,r);if(!In(l.attr("type"),_)){console.log(`[${o}] Source ${u+1} do player ${r} descartado por triagem: tipo n\xE3o MP4`);continue}c.push(Ln({url:_,size:l.attr("size"),language:e.language},r,u+1,n,t,o))}return c})}function Sn(e,r,n,t){let o;try{o=new URL(e,r)}catch(i){throw new Error(`Source ${n} do player ${t} com endere\xE7o inv\xE1lido`,{cause:i})}if(o.protocol!=="http:"&&o.protocol!=="https:")throw new Error(`Source ${n} do player ${t} n\xE3o \xE9 HTTP(S)`);return o.href}function In(e,r){return typeof e=="string"&&e.trim().toLowerCase().startsWith("video/mp4")?!0:new URL(r).pathname.toLowerCase().endsWith(".mp4")}function Ln(e,r,n,t,o,i){let s={url:e.url,quality:Un(e.size),language:e.language,provider:pn,type:mn,format:Pn(i,o,t)};try{return Ee(s)}catch(a){throw new Error(`Source ${n} do player ${r} inv\xE1lido`,{cause:a})}}function Un(e){let r=typeof e=="string"?e.trim():"";return En.test(r)?`${r}p`:T}function Pn(e,r,n){let t={template:D.AUTO,addon:e,title:r.title};return Number.isInteger(n)&&(t.year=n),t}function Bn(e){let r=/\b(\d{4})\b/.exec(e);return r===null?null:Number(r[1])}function W(e){let{load:r}=require("cheerio-without-node-native");return r(e)}var Se="TopFilmes";function xn(e,r,n,t){return g(this,null,function*(){if(r!=="movie")return[];try{let o=yield De({tmdbId:e,mediaType:r,season:n,episode:t},Se);return we(o)}catch(o){return console.error(`[${Se}] Falha em movie ${e}: ${o.message}`),[]}})}module.exports={getStreams:xn};
+// TopFilmes (topfilmes.biz) — filmes em PT-BR (Dublado + Legendado),
+// MP4 direto, sem login, sem captcha, sem credencial.
+// Ver BRUNOSOARES-FORK-ANALISE.md §1 (prova ponta a ponta, CdD).
+//
+// Cadeia (provada ao vivo, Cidade de Deus):
+//   1. Busca: GET /busca?q=<título> -> cartão <div class="filme"> com
+//      /assistir/<slug>, título e ano.
+//   2. Ficha: GET /assistir/<slug> -> <div class="links_dub"> e
+//      <div class="links_leg"> com <a href="/player/<slug>?player=N">
+//      (a aba Legendado pode não existir — CdD só tem Dublado; a aba
+//      Legendado comentada no HTML é descartada antes do parse).
+//   3. Player: GET /player/<slug>?player=<n> -> <source src="//topfilmes.biz/direct/...?expires=..."
+//      type="video/mp4" size="720"> — a qualidade vem do size.
+//   4. A URL /direct/... responde 302 p/ o MediaFire; seguindo o
+//      redirect, o HEAD com Range volta 206 video/mp4 (o player segue
+//      o 302 sozinho — ExoPlayer/libmpv seguem redirect).
+//   5. Validação: HEAD com Range (fetch segue o redirect) tem que
+//      voltar 200/206 com content-type video/* — senão a stream é
+//      descartada. Erro de rede no probe NÃO descarta (o link vem da
+//      página do player do próprio site).
+//
+// Fresco por request (fora do cache de 10 min, como WatchPlay/FSHD/
+// FilmeFlix/Pomfy/TopFlix): a URL direta tem ?expires= e expira.
+// Por isso o provider precisa entrar no freshJobs do index.js.
+// NÃO é o topflix2.cyou encerrado nem a rede SuperflixAPI/WarezCDN —
+// outro site, MP4 direto, sem __siteplay.
+//
+// Limitação conhecida (igual ao TopFlix/FilmeFlix): a busca é por
+// título PT-BR — sem TMDB_API_KEY o título chega em inglês pelo
+// Cinemeta ("City of God") e a busca não acha; com a chave, funciona.
+
+const BASE = 'https://topfilmes.biz';
+const UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const FETCH_TIMEOUT_MS = 10000;
+const PROBE_TIMEOUT_MS = 8000;
+
+async function fetchTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, { signal: controller.signal, ...options });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Normaliza título p/ comparar: minúsculas, sem acento, só [a-z0-9 ].
+// "Cidade de Deus" == "cidade de deus".
+function normalizeTitle(s) {
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+// Extrai os cartões da busca: {slug, title, year} por filme.
+// <div class="filme"><a href="/assistir/<slug>">...<div class="title">
+// <título></div><div class="year">2002</div>
+function parseSearchResults(html) {
+  const out = [];
+  const re = /<div class="filme">\s*<a href="(\/assistir\/[^"]+)"[^>]*>[\s\S]*?<div class="title">([^<]+)<\/div>\s*<div class="year">(\d{4})<\/div>/g;
+  let m;
+  while ((m = re.exec(String(html || ''))) !== null) {
+    out.push({ slug: m[1].replace(/^\/assistir\//, ''), title: m[2].trim(), year: Number(m[3]) || null });
+  }
+  return out;
+}
+
+// Links de player de uma aba (<div class="links_dub"> ou links_leg).
+// O HTML comentado (<!-- ... -->) é removido antes: a aba Legendado
+// comentada traz um embed do YouTube, não um /player — sem remover,
+// o parse pegaria o link errado.
+function parsePlayerLinks(html, cls) {
+  const clean = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+  const divRe = new RegExp('<div class="' + cls + '">([\\s\\S]*?)<\\/div>', 'i');
+  const m = divRe.exec(clean);
+  if (!m) return [];
+  const links = [];
+  const aRe = /<a\s+href="(\/player\/[^"?]+\?player=\d+)"[^>]*>([^<]*)<\/a>/gi;
+  let a;
+  while ((a = aRe.exec(m[1])) !== null) {
+    links.push({ path: a[1], label: (a[2] || '').trim() });
+  }
+  return links;
+}
+
+// <source> MP4 da página do player: {url, quality}.
+// <source src="//topfilmes.biz/direct/...?expires=..." type="video/mp4" size="720" />
+function parseSources(html) {
+  const out = [];
+  const tagRe = /<source\b[^>]*>/gi;
+  let t;
+  while ((t = tagRe.exec(String(html || ''))) !== null) {
+    const tag = t[0];
+    if (!/type="video\/mp4"/i.test(tag)) continue;
+    const src = tag.match(/src="([^"]+)"/i);
+    if (!src || !src[1]) continue;
+    let url = src[1].trim();
+    if (url.startsWith('//')) url = 'https:' + url;
+    if (!/^https?:\/\//i.test(url)) continue;
+    const size = tag.match(/size="(\d+)"/i);
+    out.push({ url, quality: size ? size[1] + 'p' : 'Auto' });
+  }
+  return out;
+}
+
+// HEAD com Range (o fetch segue o 302 p/ o MediaFire): 200/206 com
+// content-type video/* = URL viva. Falha definitiva (4xx/5xx ou
+// content-type não-vídeo) descarta a stream; erro de rede/timeout
+// NÃO descarta (o link veio do player do próprio site).
+async function probeMp4(url, referer) {
+  try {
+    const res = await fetchTimeout(url, {
+      method: 'HEAD',
+      headers: { 'User-Agent': UA, Referer: referer, Range: 'bytes=0-1023' },
+    }, PROBE_TIMEOUT_MS);
+    if (res.status >= 400) return false;
+    if (res.status !== 200 && res.status !== 206) return false;
+    const ct = res.headers.get('content-type') || '';
+    if (ct && !/^video\//i.test(ct)) return false;
+    return true;
+  } catch (err) {
+    console.error('[TopFilmes] probe falhou (mantendo stream):', err && err.message ? err.message : err);
+    return true;
+  }
+}
+
+// Resolve UM player (uma opção dub ou leg): {url, quality} ou null.
+async function resolvePlayer(playerPath, pageUrl) {
+  const res = await fetchTimeout(BASE + playerPath, {
+    headers: { 'User-Agent': UA, Referer: pageUrl },
+  });
+  const html = await res.text();
+  if (!res.ok) throw new Error(`player HTTP ${res.status}`);
+  const sources = parseSources(html);
+  if (!sources.length) return null;
+  return sources[0];
+}
+
+async function getStreams(tmdbId, mediaType, season, episode, info) {
+  // Filmes só: o site é catálogo de filmes, sem séries.
+  if (mediaType === 'tv') return [];
+  try {
+    const title = info && typeof info.title === 'string' ? info.title.trim() : '';
+    const year = info && info.year ? Number(info.year) : null;
+    if (!title) return [];
+    const t0 = Date.now();
+    // 1. Busca por título.
+    const sres = await fetchTimeout(BASE + '/busca?q=' + encodeURIComponent(title), {
+      headers: { 'User-Agent': UA, Referer: BASE + '/' },
+    });
+    const searchHtml = await sres.text();
+    if (!sres.ok) throw new Error(`busca HTTP ${sres.status}`);
+    const results = parseSearchResults(searchHtml);
+    if (!results.length) return [];
+    const want = normalizeTitle(title);
+    const hit = results.find((r) => normalizeTitle(r.title) === want && year && r.year === Number(year)) ||
+      results.find((r) => normalizeTitle(r.title) === want);
+    if (!hit) return [];
+    // 2. Ficha -> links de player das abas Dublado e Legendado.
+    const pageUrl = BASE + '/assistir/' + hit.slug;
+    const pres = await fetchTimeout(pageUrl, {
+      headers: { 'User-Agent': UA, Referer: BASE + '/' },
+    });
+    const pageHtml = await pres.text();
+    if (!pres.ok) throw new Error(`ficha HTTP ${pres.status}`);
+    const tabs = [
+      { audio: 'Dublado', links: parsePlayerLinks(pageHtml, 'links_dub') },
+      { audio: 'Legendado', links: parsePlayerLinks(pageHtml, 'links_leg') },
+    ];
+    // 3. Cada player -> <source> MP4 (em paralelo, dub primeiro).
+    const resolved = [];
+    for (const tab of tabs) {
+      for (const link of tab.links) {
+        try {
+          const src = await resolvePlayer(link.path, pageUrl);
+          if (src) resolved.push({ ...src, audio: tab.audio });
+        } catch (err) {
+          console.error(`[TopFilmes] player ${link.path} falhou:`, err && err.message ? err.message : err);
+        }
+      }
+    }
+    if (!resolved.length) return [];
+    // Dedupe: se dub e leg devolverem a MESMA URL, fica só o Dublado.
+    const seen = new Set();
+    const uniq = resolved.filter((r) => {
+      if (seen.has(r.url)) return false;
+      seen.add(r.url);
+      return true;
+    });
+    // 4. Valida cada MP4 com HEAD Range (em paralelo).
+    const probed = await Promise.all(uniq.map(async (r) => {
+      const ok = await probeMp4(r.url, pageUrl);
+      if (!ok) return null;
+      const stream = {
+        name: 'TopFilmes',
+        title: r.audio,
+        url: r.url,
+        quality: r.quality,
+        headers: { 'User-Agent': UA, Referer: pageUrl },
+      };
+      console.log(`[TopFilmes] filme ${hit.slug} ${r.audio} ${r.quality} em ${Date.now() - t0}ms`);
+      return stream;
+    }));
+    return probed.filter(Boolean);
+  } catch (error) {
+    console.error('[TopFilmes] Erro:', error && error.message ? error.message : error);
+    return [];
+  }
+}
+
+module.exports = { getStreams };
+
+// Exportado só para testes em Node (não usado pelo addon).
+module.exports._test = { normalizeTitle, parseSearchResults, parsePlayerLinks, parseSources };

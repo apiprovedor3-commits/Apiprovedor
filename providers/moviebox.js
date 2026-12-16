@@ -23,6 +23,14 @@
  * na dublagem, ou 720p+ com DASH); (3) o fechamento antecipado não descarta
  * mais dublagens quando o total está fino (< 4 streams) — espera as demais
  * terminarem.
+ *
+ * ADAPTAÇÃO P/ ADDON (piloto Ivadz, 2026-12-06): getStreams aceita um 5º
+ * argumento infoOverride {title, originalTitle, year, originalLanguage,
+ * runtimeMin} vindo do Cinemeta/TMDB — ver lib/meta.js. Sem ele, o caminho
+ * original do plugin (TMDB via globalThis.TMDB_API_KEY) continua valendo.
+ * Nenhuma chave embutida: no addon, TMDB_API_KEY só vem de variável de
+ * ambiente, se existir. Todo o resto (assinatura HMAC, hosts, H5, play-info)
+ * está byte a byte como no repo.
  */
 var CryptoJS = require('crypto-js');
 
@@ -875,7 +883,7 @@ function parallelUntil(items, enough, fn) {
 
 // ---- principal -----------------------------------------------------------------
 
-async function getStreams(tmdbId, mediaType, season, episode) {
+async function getStreams(tmdbId, mediaType, season, episode, infoOverride) {
   try {
     var isTv = mediaType === 'tv';
     var type = isTv ? 'tv' : 'movie';
@@ -887,13 +895,21 @@ async function getStreams(tmdbId, mediaType, season, episode) {
 
     var info;
     var tokenP = getToken().catch(function () { return null; });
-    try {
-      info = await getTmdbInfo(tmdbId, mediaType);
-    } catch (err) {
+    if (infoOverride) {
+      // No addon, título/ano/runtime vêm de fora (Cinemeta, ou TMDB se a
+      // variável TMDB_API_KEY existir) — ver lib/meta.js. Sem infoOverride,
+      // cai no caminho original do plugin (TMDB via globalThis.TMDB_API_KEY).
+      info = infoOverride;
       await tokenP;
-      throw err;
+    } else {
+      try {
+        info = await getTmdbInfo(tmdbId, mediaType);
+      } catch (err) {
+        await tokenP;
+        throw err;
+      }
+      await tokenP;
     }
-    await tokenP;
     if (!info.title) return [];
 
     var found = await findBestSubject(info, type, s, e);
