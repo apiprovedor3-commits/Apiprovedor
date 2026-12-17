@@ -13,6 +13,7 @@
   "PROVIDER_SEARCH_PRIORITY": [
     "embedmovies",
     "playerflix",
+    "zapptv",
     "rivo",
     "megafilmes",
     "myembed",
@@ -29,8 +30,7 @@
     "pomfy",
     "primeflix",
     "watchplay",
-    "redecanaisbuilders",
-    "zapptv"
+    "redecanaisbuilders"
   ],
   "XTREAM_SEARCH_PRIORITY": [
     "anbinvlink",
@@ -70,8 +70,8 @@
   "EMBEDTV_SOURCE_REFERER": "https://embedtv.cc/",
   "EMBEDTV_FALLBACK_FILE": "./embedTV.json",
   "M3U_SOURCES": [],
-  "PROVIDER_SOURCE_TIMEOUT_MS": 25000,
-  "PROVIDER_SEARCH_TIMEOUT_MS": 25000,
+  "PROVIDER_SOURCE_TIMEOUT_MS": 35000,
+  "PROVIDER_SEARCH_TIMEOUT_MS": 40000,
   "DIRECT_PROVIDER_API_TIMEOUT_MS": 25000,
   "XTREAM_IMDB_TIMEOUT_MS": 25000,
   "CHANNEL_XTREAM_TIMEOUT_MS": 25000,
