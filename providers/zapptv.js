@@ -1,4 +1,4 @@
-// providers/zapptv.js — provider ZappTV (v0.9.33, 2026-12-14)
+// providers/zapptv.js — provider ZappTV (v0.9.34, 2026-12-17)
 //
 // Davi autorizou o porte em 2026-12-14 (reversão do estacionamento
 // do vtinv de 2026-12-10). Investigação provou da VM
@@ -35,6 +35,8 @@
 // Falha transitória (rede/timeout/HTTP/código de erro) LANÇA p/ não
 // cachear como vazio; vazio legítimo (sem match, episódio
 // inexistente, playlist morta) retorna []/descarta a trilha.
+// O worker só passa os quatro campos do pedido; se `info` não vier,
+// busca os metadados no TMDB usando a chave já injetada pelo worker.
 
 const crypto = require('node:crypto');
 
@@ -327,7 +329,28 @@ async function streamsFor(detail, epId, audioLang, title, subtitles) {
   return { streams: out, play };
 }
 
+async function resolveTmdbInfo(tmdbId, mediaType) {
+  const key = String(globalThis.TMDB_API_KEY || '').trim();
+  if (!key) throw new Error('ZappTV precisa de metadados TMDB (TMDB_API_KEY ausente)');
+  const url = new URL(`https://api.themoviedb.org/3/${mediaType}/${encodeURIComponent(tmdbId)}`);
+  url.searchParams.set('api_key', key);
+  url.searchParams.set('language', 'pt-BR');
+  const res = await fetchTimeout(url, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`ZappTV metadados TMDB HTTP ${res.status}`);
+  const meta = await res.json();
+  const date = mediaType === 'movie' ? meta.release_date : meta.first_air_date;
+  return {
+    title: mediaType === 'movie' ? meta.title : meta.name,
+    originalTitle: mediaType === 'movie' ? meta.original_title : meta.original_name,
+    year: date ? Number(String(date).slice(0, 4)) || null : null,
+    originalLanguage: String(meta.original_language || ''),
+  };
+}
+
 async function getStreams(tmdbId, mediaType, season, episode, info) {
+  // O worker comum envia os quatro campos de busca, não o objeto `info`.
+  // Sem ele, a versão anterior terminava em `return []` antes de pesquisar.
+  if (!info || !info.title) info = await resolveTmdbInfo(tmdbId, mediaType);
   const title = info && info.title;
   if (!title || (mediaType !== 'movie' && mediaType !== 'tv')) return [];
   if (mediaType === 'tv' && (!season || !episode)) return [];
