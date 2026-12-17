@@ -162,8 +162,8 @@ function createApp({ config = loadConfig() } = {}) {
   const providers = listProviders(config);
   const allowed = new Set(providers);
   const concurrency = clampInt(config.MAX_PROVIDER_WORKERS, 4, 1, 8);
-  const timeoutMs = clampInt(config.PROVIDER_SOURCE_TIMEOUT_MS, 25_000, 1_000, 30_000);
-  const searchTimeoutMs = clampInt(config.PROVIDER_SEARCH_TIMEOUT_MS, 20_000, 1_000, 25_000);
+  const timeoutMs = clampInt(config.PROVIDER_SOURCE_TIMEOUT_MS, 30_000, 1_000, 35_000);
+  const searchTimeoutMs = clampInt(config.PROVIDER_SEARCH_TIMEOUT_MS, 30_000, 1_000, 40_000);
   const outputLimit = 1_000_000;
   const slots = { active: 0, maximum: concurrency, waiters: [] };
 
